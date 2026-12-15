@@ -85,11 +85,13 @@ def inject_bento_glass_css() -> None:
           color: var(--cs-text);
         }
 
-        /* Tighten top padding while preserving Streamlit header button cleanly */
+        /* Full-screen fluid width while keeping crisp outer breathing room */
         .block-container {
-          padding-top: 1.65rem !important;
-          padding-bottom: 2.2rem !important;
-          max-width: 1380px;
+          padding-top: 1.4rem !important;
+          padding-bottom: 2rem !important;
+          padding-left: 1.75rem !important;
+          padding-right: 1.75rem !important;
+          max-width: 100% !important;
         }
 
         /* Hero Gradient Banner + 3D Glass Capsule Backdrop */
@@ -435,12 +437,12 @@ def inject_bento_glass_css() -> None:
           }
         }
 
-        /* Pure HTML Bento Sparkline Cards Grid */
-        .cs-bento-grid-3 {
+        /* Pure HTML Bento Sparkline Cards Grid (full-width 4-up) */
+        .cs-bento-grid-4 {
           display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-          gap: 0.95rem;
-          margin-bottom: 0.95rem;
+          grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+          gap: 1rem;
+          margin-bottom: 1rem;
         }
 
         .cs-bento-card {
@@ -1025,8 +1027,8 @@ def render_sidebar(metadata: dict[str, Any], audit: dict[str, Any]) -> None:
         )
 
 
-def render_command_center(data: dict[str, Any], pipeline) -> None:
-    """Section 1: Signature Bento Grid + Interactive What-If Assistant Panel."""
+def render_command_center(data: dict[str, Any]) -> None:
+    """Section 1: Full-width Bento Grid Command Center."""
     train_df: pd.DataFrame = data["train_df"]
     comp_df: pd.DataFrame = data["comparison_df"]
     metadata: dict[str, Any] = data["metadata"]
@@ -1062,423 +1064,296 @@ def render_command_center(data: dict[str, Any], pipeline) -> None:
         train_df.groupby(temp_bins, observed=False)["count"].mean().dropna().tolist()
     )
 
+    # Monthly / seasonal card stats
+    monthly_means = train_df.groupby("month")["count"].mean().tolist()
+    peak_month_val = max(monthly_means)
+    low_month_val = min(monthly_means)
+    seasonal_lift_pct = (
+        ((peak_month_val - low_month_val) / low_month_val) * 100.0
+        if low_month_val > 0
+        else 0.0
+    )
+
     bars_commute = build_sparkline_bars(work_hourly, "#3b82f6", "#cbd5e1", highlight_mode="top")
     bars_models = build_sparkline_bars(spark_models, "#16a34a", "#bbf7d0", highlight_mode="last")
     bars_weather = build_sparkline_bars(temp_spark, "#f59e0b", "#fde68a", highlight_mode="top")
+    bars_monthly = build_sparkline_bars(monthly_means, "#7c3aed", "#ddd6fe", highlight_mode="top")
 
-    left_bento, right_assistant = st.columns([2.05, 1.0], gap="medium")
-
-    with left_bento:
-        # Row 1: 3 Sparkline Bento Cards
-        render_html(
-            f"""
-            <div class="cs-bento-grid-3">
-              <div class="cs-bento-card">
-                <div class="cs-card-head">
-                  <div class="cs-card-title-wrap">
-                    <span class="cs-soft-icon cs-soft-blue">🚲</span>
-                    <span class="cs-card-title">Commute Peak</span>
-                  </div>
-                  <span class="cs-arrow-btn">↗</span>
-                </div>
-                <div class="cs-card-sub">Working Days · 5 PM Peak</div>
-                <div class="cs-metric-row">
-                  <span class="cs-big-num">{peak_work_val:.0f}/hr</span>
-                  <span class="cs-trend-circle-up" title="+{peak_vs_avg:.0f}% vs overall mean">↗</span>
-                </div>
-                <div class="cs-spark-bars">{bars_commute}</div>
-                <div class="cs-spark-foot"><span>00:00</span><span>+{peak_vs_avg:.0f}% vs mean</span><span>23:00</span></div>
+    # Row 1: 4 Full-Width Sparkline Bento Cards
+    render_html(
+        f"""
+        <div class="cs-bento-grid-4">
+          <div class="cs-bento-card">
+            <div class="cs-card-head">
+              <div class="cs-card-title-wrap">
+                <span class="cs-soft-icon cs-soft-blue">🚲</span>
+                <span class="cs-card-title">Commute Peak</span>
               </div>
-
-              <div class="cs-bento-card">
-                <div class="cs-card-head">
-                  <div class="cs-card-title-wrap">
-                    <span class="cs-soft-icon cs-soft-green">📊</span>
-                    <span class="cs-card-title">Error Reduction</span>
-                  </div>
-                  <span class="cs-arrow-btn">↗</span>
-                </div>
-                <div class="cs-card-sub">vs. Time-Aware Baseline</div>
-                <div class="cs-metric-row">
-                  <span class="cs-big-num">{rmsle_cut_pct:.1f}%</span>
-                  <span class="cs-trend-circle-up" title="Lower error than baseline">↗</span>
-                </div>
-                <div class="cs-spark-bars">{bars_models}</div>
-                <div class="cs-spark-foot"><span>Base 0.574</span><span>12 runs</span><span>GB 0.306</span></div>
-              </div>
-
-              <div class="cs-bento-card">
-                <div class="cs-card-head">
-                  <div class="cs-card-title-wrap">
-                    <span class="cs-soft-icon cs-soft-amber">🌧</span>
-                    <span class="cs-card-title">Weather Sensitivity</span>
-                  </div>
-                  <span class="cs-arrow-btn">↗</span>
-                </div>
-                <div class="cs-card-sub">Clear vs. Light Rain/Snow</div>
-                <div class="cs-metric-row">
-                  <span class="cs-big-num">{weather_drop_pct:.1f}%</span>
-                  <span class="cs-trend-circle-down" title="Demand drops in precipitation">↘</span>
-                </div>
-                <div class="cs-spark-bars">{bars_weather}</div>
-                <div class="cs-spark-foot"><span>Cold 1°C</span><span>Temp Curve</span><span>Warm 41°C</span></div>
-              </div>
+              <span class="cs-arrow-btn">↗</span>
             </div>
-            """
-        )
+            <div class="cs-card-sub">Working Days · 5 PM Peak</div>
+            <div class="cs-metric-row">
+              <span class="cs-big-num">{peak_work_val:.0f}/hr</span>
+              <span class="cs-trend-circle-up" title="+{peak_vs_avg:.0f}% vs overall mean">↗</span>
+            </div>
+            <div class="cs-spark-bars">{bars_commute}</div>
+            <div class="cs-spark-foot"><span>00:00</span><span>+{peak_vs_avg:.0f}% vs mean</span><span>23:00</span></div>
+          </div>
 
-        # Row 2: 2 Medium Analytical Bento Cards
-        b_col1, b_col2 = st.columns(2, gap="medium")
+          <div class="cs-bento-card">
+            <div class="cs-card-head">
+              <div class="cs-card-title-wrap">
+                <span class="cs-soft-icon cs-soft-green">📊</span>
+                <span class="cs-card-title">Error Reduction</span>
+              </div>
+              <span class="cs-arrow-btn">↗</span>
+            </div>
+            <div class="cs-card-sub">vs. Time-Aware Baseline</div>
+            <div class="cs-metric-row">
+              <span class="cs-big-num">{rmsle_cut_pct:.1f}%</span>
+              <span class="cs-trend-circle-up" title="Lower error than baseline">↗</span>
+            </div>
+            <div class="cs-spark-bars">{bars_models}</div>
+            <div class="cs-spark-foot"><span>Base 0.574</span><span>12 runs</span><span>GB 0.306</span></div>
+          </div>
 
-        with b_col1:
-            with st.container(border=True):
-                work_8am = float(work_hourly[8])
-                work_5pm = float(work_hourly[17])
-                wknd_1pm = float(nonwork_hourly[13])
-                night_avg = float(
-                    train_df[train_df["hour"].isin([0, 1, 2, 3, 4, 5])]["count"].mean()
-                )
+          <div class="cs-bento-card">
+            <div class="cs-card-head">
+              <div class="cs-card-title-wrap">
+                <span class="cs-soft-icon cs-soft-amber">🌧</span>
+                <span class="cs-card-title">Weather Sensitivity</span>
+              </div>
+              <span class="cs-arrow-btn">↗</span>
+            </div>
+            <div class="cs-card-sub">Clear vs. Light Rain/Snow</div>
+            <div class="cs-metric-row">
+              <span class="cs-big-num">{weather_drop_pct:.1f}%</span>
+              <span class="cs-trend-circle-down" title="Demand drops in precipitation">↘</span>
+            </div>
+            <div class="cs-spark-bars">{bars_weather}</div>
+            <div class="cs-spark-foot"><span>Cold 1°C</span><span>Temp Curve</span><span>Warm 41°C</span></div>
+          </div>
 
-                render_html(
-                    f"""
-                    <div class="cs-card-head">
-                      <div class="cs-card-title-wrap">
-                        <span class="cs-soft-icon cs-soft-blue">⏱</span>
-                        <span class="cs-card-title">Hourly Demand Rhythm</span>
-                      </div>
-                      <span class="cs-arrow-btn">↗</span>
-                    </div>
-                    <div class="cs-card-sub">Historical City-Wide Averages</div>
-                    <div class="cs-split-stat-head">
-                      <div class="cs-big-num">{mean_all:.1f}<span style="font-size:0.95rem;font-weight:500;color:#64748b;"> /hr</span></div>
-                      <div class="cs-micro-grid">
-                        <div class="cs-micro-item">
-                          <div class="cs-micro-top">{work_8am:.0f} <span class="cs-ring"></span></div>
-                          <div class="cs-micro-lbl">8 AM Work</div>
-                        </div>
-                        <div class="cs-micro-item">
-                          <div class="cs-micro-top">{work_5pm:.0f} <span class="cs-ring cs-ring-blue"></span></div>
-                          <div class="cs-micro-lbl">5 PM Work</div>
-                        </div>
-                        <div class="cs-micro-item">
-                          <div class="cs-micro-top">{wknd_1pm:.0f} <span class="cs-ring cs-ring-amber"></span></div>
-                          <div class="cs-micro-lbl">1 PM Leisure</div>
-                        </div>
-                        <div class="cs-micro-item">
-                          <div class="cs-micro-top">{night_avg:.0f} <span class="cs-ring cs-ring-rose"></span></div>
-                          <div class="cs-micro-lbl">Night 0–5h</div>
-                        </div>
-                      </div>
-                    </div>
-                    """
-                )
+          <div class="cs-bento-card">
+            <div class="cs-card-head">
+              <div class="cs-card-title-wrap">
+                <span class="cs-soft-icon cs-soft-violet">📅</span>
+                <span class="cs-card-title">Seasonal Peak</span>
+              </div>
+              <span class="cs-arrow-btn">↗</span>
+            </div>
+            <div class="cs-card-sub">June High vs. January Low</div>
+            <div class="cs-metric-row">
+              <span class="cs-big-num">{peak_month_val:.0f}/hr</span>
+              <span class="cs-trend-circle-up" title="+{seasonal_lift_pct:.0f}% vs winter low">↗</span>
+            </div>
+            <div class="cs-spark-bars">{bars_monthly}</div>
+            <div class="cs-spark-foot"><span>Jan {low_month_val:.0f}</span><span>+{seasonal_lift_pct:.0f}% lift</span><span>Dec</span></div>
+          </div>
+        </div>
+        """
+    )
 
-                day_opt = st.radio(
-                    "Profile",
-                    ["Working Day", "Non-Working Day"],
-                    horizontal=True,
-                    label_visibility="collapsed",
-                    key="cc_bento_day",
-                )
-                series_vals = work_hourly if day_opt == "Working Day" else nonwork_hourly
-                bar_colors = [
-                    "#3b82f6" if v >= max(series_vals) * 0.72 else "#cbd5e1"
-                    for v in series_vals
-                ]
-                fig_hr = go.Figure(
-                    go.Bar(
-                        x=list(range(24)),
-                        y=series_vals,
-                        marker_color=bar_colors,
-                        hovertemplate="Hour %{x}:00<br>Avg: %{y:.1f} rentals<extra></extra>",
-                    )
-                )
-                peak_h = int(np.argmax(series_vals))
-                fig_hr.add_trace(
-                    go.Scatter(
-                        x=[peak_h],
-                        y=[series_vals[peak_h] + 22],
-                        mode="markers",
-                        marker=dict(color="#16a34a", size=9, line=dict(color="#ffffff", width=2)),
-                        showlegend=False,
-                        hoverinfo="skip",
-                    )
-                )
-                fig_hr.update_xaxes(dtick=4, title_text=None)
-                fig_hr.update_yaxes(showticklabels=True, title_text=None)
-                apply_bento_plotly_theme(fig_hr, height=225)
-                fig_hr.update_layout(
-                    margin=dict(l=24, r=8, t=8, b=22),
-                    showlegend=False,
-                    bargap=0.42,
-                )
-                st.plotly_chart(fig_hr, use_container_width=True)
+    # Row 2: 2 Full-Width Analytical Bento Cards
+    b_col1, b_col2 = st.columns(2, gap="medium")
 
-        with b_col2:
-            with st.container(border=True):
-                win_mae = float(metadata["primary_split"]["winner_val_mae"])
-                win_rmse = float(metadata["primary_split"]["winner_val_rmse"])
-                chrono_rmsle = float(metadata["chronological_split"]["winner_val_rmsle"])
-
-                render_html(
-                    f"""
-                    <div class="cs-card-head">
-                      <div class="cs-card-title-wrap">
-                        <span class="cs-soft-icon cs-soft-violet">⚡</span>
-                        <span class="cs-card-title">Model Benchmark</span>
-                      </div>
-                      <span class="cs-arrow-btn">↗</span>
-                    </div>
-                    <div class="cs-card-sub">Log-Target Candidates & Time Baseline</div>
-                    <div class="cs-split-stat-head">
-                      <div class="cs-big-num">{win_rmsle:.3f}<span style="font-size:0.85rem;font-weight:500;color:#64748b;"> RMSLE</span></div>
-                      <div class="cs-micro-grid">
-                        <div class="cs-micro-item">
-                          <div class="cs-micro-top">{win_mae:.1f} <span class="cs-ring"></span></div>
-                          <div class="cs-micro-lbl">Val MAE</div>
-                        </div>
-                        <div class="cs-micro-item">
-                          <div class="cs-micro-top">{win_rmse:.1f} <span class="cs-ring cs-ring-blue"></span></div>
-                          <div class="cs-micro-lbl">Val RMSE</div>
-                        </div>
-                        <div class="cs-micro-item">
-                          <div class="cs-micro-top">{chrono_rmsle:.3f} <span class="cs-ring cs-ring-amber"></span></div>
-                          <div class="cs-micro-lbl">Future Split</div>
-                        </div>
-                        <div class="cs-micro-item">
-                          <div class="cs-micro-top">0 <span class="cs-ring"></span></div>
-                          <div class="cs-micro-lbl">Neg Preds</div>
-                        </div>
-                      </div>
-                    </div>
-                    """
-                )
-
-                cmp_split_opt = st.radio(
-                    "Split",
-                    ["Days 15–19", "Future 2012"],
-                    horizontal=True,
-                    label_visibility="collapsed",
-                    key="cc_bento_cmp_split",
-                )
-                cmp_key = (
-                    "competition_days_1_14_vs_15_19"
-                    if cmp_split_opt == "Days 15–19"
-                    else "chronological_before_vs_after_2012_07_01"
-                )
-                split_cmp_df = comp_df[comp_df["split"] == cmp_key].copy()
-                compact_models = [
-                    "Baseline (Hour x WorkingDay Mean)",
-                    "Ridge Regression (Log Target)",
-                    "Linear Regression (Log Target)",
-                    "Decision Tree (Log Target)",
-                    "Random Forest (Log Target)",
-                    "Gradient Boosting (Log Target)",
-                ]
-                short_names = {
-                    "Baseline (Hour x WorkingDay Mean)": "Time Base",
-                    "Ridge Regression (Log Target)": "Ridge",
-                    "Linear Regression (Log Target)": "Linear",
-                    "Decision Tree (Log Target)": "Tree",
-                    "Random Forest (Log Target)": "RF",
-                    "Gradient Boosting (Log Target)": "GB (Win)",
-                }
-                sub_cmp = split_cmp_df[split_cmp_df["model"].isin(compact_models)].sort_values(
-                    "val_rmsle", ascending=False
-                )
-                labels_x = [short_names[m] for m in sub_cmp["model"]]
-                vals_y = sub_cmp["val_rmsle"].tolist()
-                cols_cmp = [
-                    "#16a34a" if m == "Gradient Boosting (Log Target)" else "#cbd5e1"
-                    for m in sub_cmp["model"]
-                ]
-                fig_cmp = go.Figure(
-                    go.Bar(
-                        x=labels_x,
-                        y=vals_y,
-                        marker_color=cols_cmp,
-                        text=[f"{v:.2f}" for v in vals_y],
-                        textposition="outside",
-                        hovertemplate="%{x}<br>Val RMSLE: %{y:.4f}<extra></extra>",
-                    )
-                )
-                win_x = "GB (Win)"
-                win_y = float(
-                    sub_cmp.loc[
-                        sub_cmp["model"] == "Gradient Boosting (Log Target)", "val_rmsle"
-                    ].iloc[0]
-                )
-                fig_cmp.add_trace(
-                    go.Scatter(
-                        x=[win_x],
-                        y=[win_y + max(vals_y) * 0.14],
-                        mode="markers",
-                        marker=dict(color="#16a34a", size=9, line=dict(color="#ffffff", width=2)),
-                        showlegend=False,
-                        hoverinfo="skip",
-                    )
-                )
-                fig_cmp.update_yaxes(range=[0, max(vals_y) * 1.28], title_text=None)
-                fig_cmp.update_xaxes(title_text=None)
-                apply_bento_plotly_theme(fig_cmp, height=225)
-                fig_cmp.update_layout(
-                    margin=dict(l=24, r=8, t=8, b=22),
-                    showlegend=False,
-                    bargap=0.45,
-                )
-                st.plotly_chart(fig_cmp, use_container_width=True)
-
-    with right_assistant:
+    with b_col1:
         with st.container(border=True):
-            render_html(
-                """
-                <div class="cs-card-head">
-                  <div class="cs-card-title-wrap">
-                    <span class="cs-soft-icon cs-soft-blue">✨</span>
-                    <span class="cs-card-title">Mobility Assistant</span>
-                  </div>
-                  <span class="cs-arrow-btn">↗</span>
-                </div>
-                <div class="cs-card-sub">Live What-If Estimator (Not Live Weather)</div>
-                """
+            work_8am = float(work_hourly[8])
+            work_5pm = float(work_hourly[17])
+            wknd_1pm = float(nonwork_hourly[13])
+            night_avg = float(
+                train_df[train_df["hour"].isin([0, 1, 2, 3, 4, 5])]["count"].mean()
             )
-
-            presets = {
-                "Rush 8 AM": {
-                    "hour": 8,
-                    "workingday": 1,
-                    "weather": 1,
-                    "temp": 24.6,
-                    "humidity": 55,
-                    "date": date(2012, 6, 15),
-                },
-                "Weekend": {
-                    "hour": 13,
-                    "workingday": 0,
-                    "weather": 1,
-                    "temp": 27.0,
-                    "humidity": 48,
-                    "date": date(2012, 6, 16),
-                },
-                "Rainy 5 PM": {
-                    "hour": 17,
-                    "workingday": 1,
-                    "weather": 3,
-                    "temp": 16.0,
-                    "humidity": 88,
-                    "date": date(2012, 10, 15),
-                },
-                "Night 2 AM": {
-                    "hour": 2,
-                    "workingday": 1,
-                    "weather": 1,
-                    "temp": 18.0,
-                    "humidity": 72,
-                    "date": date(2012, 6, 15),
-                },
-            }
-
-            if hasattr(st, "pills"):
-                preset_choice = st.pills(
-                    "Quick Scenario",
-                    options=list(presets.keys()),
-                    default="Rush 8 AM",
-                    label_visibility="collapsed",
-                    key="cc_preset",
-                )
-            else:
-                preset_choice = st.radio(
-                    "Quick Scenario",
-                    options=list(presets.keys()),
-                    horizontal=True,
-                    label_visibility="collapsed",
-                    key="cc_preset",
-                )
-            preset_key = preset_choice or "Rush 8 AM"
-            chosen = presets[preset_key]
-
-            # Compute forecast from live widget state (using session_state defaults on first load)
-            h_key = f"cc_h_{preset_key}"
-            t_key = f"cc_t_{preset_key}"
-            w_key = f"cc_w_{preset_key}"
-            wk_key = f"cc_wk_{preset_key}"
-
-            q_hour = int(st.session_state.get(h_key, chosen["hour"]))
-            q_temp = float(st.session_state.get(t_key, chosen["temp"]))
-            q_weather = int(st.session_state.get(w_key, chosen["weather"]))
-            q_work = int(st.session_state.get(wk_key, chosen["workingday"]))
-
-            q_date = chosen["date"]
-            q_dt_str = datetime(
-                q_date.year, q_date.month, q_date.day, q_hour, 0, 0
-            ).strftime("%Y-%m-%d %H:%M:%S")
-            q_row = {
-                "datetime": q_dt_str,
-                "season": infer_season_from_month(q_date.month),
-                "holiday": 0,
-                "workingday": q_work,
-                "weather": q_weather,
-                "temp": q_temp,
-                "atemp": float(q_temp + 1.5),
-                "humidity": float(chosen["humidity"]),
-                "windspeed": 12.0,
-            }
-            st.session_state["studio_preview_dt"] = q_dt_str
-            st.session_state["studio_last_input"] = q_row
-            q_pred = predict_single_hour(pipeline, q_row)
-            q_badge, q_cls = demand_regime_badge(q_pred)
 
             render_html(
                 f"""
-                <div style="margin-top:0.35rem;margin-bottom:0.65rem;">
-                  <div class="cs-chat-bot">
-                    <span class="cs-bot-avatar">🤖</span>
-                    <div class="cs-bot-bubble">
-                      Ready to forecast hourly demand using our validated <strong>Gradient Boosting</strong> pipeline.
-                    </div>
+                <div class="cs-card-head">
+                  <div class="cs-card-title-wrap">
+                    <span class="cs-soft-icon cs-soft-blue">⏱</span>
+                    <span class="cs-card-title">Hourly Demand Rhythm</span>
                   </div>
-                  <div class="cs-user-row">
-                    <div class="cs-user-bubble">
-                      Forecast <strong>{q_hour:02d}:00</strong> · <strong>{'Working Day' if q_work == 1 else 'Weekend / Off'}</strong> · <strong>{q_temp:.1f}°C</strong> ({WEATHER_LABELS[q_weather]}).
+                  <span class="cs-arrow-btn">↗</span>
+                </div>
+                <div class="cs-card-sub">Historical City-Wide Averages</div>
+                <div class="cs-split-stat-head">
+                  <div class="cs-big-num">{mean_all:.1f}<span style="font-size:0.95rem;font-weight:500;color:#64748b;"> /hr</span></div>
+                  <div class="cs-micro-grid">
+                    <div class="cs-micro-item">
+                      <div class="cs-micro-top">{work_8am:.0f} <span class="cs-ring"></span></div>
+                      <div class="cs-micro-lbl">8 AM Work</div>
                     </div>
-                  </div>
-                  <div class="cs-chat-bot">
-                    <span class="cs-bot-avatar">🚲</span>
-                    <div class="cs-bot-bubble" style="width:100%;background:linear-gradient(135deg var(--in-oklab), #f8faff, #f1f5ff);border-color:#dbeafe;">
-                      <div style="font-size:0.75rem;color:#475569;margin-bottom:0.15rem;">Estimated City-Wide Demand</div>
-                      <div style="font-size:1.65rem;font-weight:800;color:#0f172a;line-height:1.12;">{q_pred:,.0f} <span style="font-size:0.88rem;font-weight:600;color:#475569;">rentals / hr</span></div>
-                      <div style="margin-top:0.42rem;"><span class="cs-badge {q_cls}">{q_badge}</span></div>
+                    <div class="cs-micro-item">
+                      <div class="cs-micro-top">{work_5pm:.0f} <span class="cs-ring cs-ring-blue"></span></div>
+                      <div class="cs-micro-lbl">5 PM Work</div>
+                    </div>
+                    <div class="cs-micro-item">
+                      <div class="cs-micro-top">{wknd_1pm:.0f} <span class="cs-ring cs-ring-amber"></span></div>
+                      <div class="cs-micro-lbl">1 PM Leisure</div>
+                    </div>
+                    <div class="cs-micro-item">
+                      <div class="cs-micro-top">{night_avg:.0f} <span class="cs-ring cs-ring-rose"></span></div>
+                      <div class="cs-micro-lbl">Night 0–5h</div>
                     </div>
                   </div>
                 </div>
                 """
             )
 
-            c_q1, c_q2 = st.columns(2)
-            with c_q1:
-                st.slider("Hour", 0, 23, value=chosen["hour"], key=h_key)
-            with c_q2:
-                st.slider(
-                    "Temp (°C)", 2.0, 40.0, value=float(chosen["temp"]), step=0.5, key=t_key
+            day_opt = st.radio(
+                "Profile",
+                ["Working Day", "Non-Working Day"],
+                horizontal=True,
+                label_visibility="collapsed",
+                key="cc_bento_day",
+            )
+            series_vals = work_hourly if day_opt == "Working Day" else nonwork_hourly
+            bar_colors = [
+                "#3b82f6" if v >= max(series_vals) * 0.72 else "#cbd5e1"
+                for v in series_vals
+            ]
+            fig_hr = go.Figure(
+                go.Bar(
+                    x=list(range(24)),
+                    y=series_vals,
+                    marker_color=bar_colors,
+                    hovertemplate="Hour %{x}:00<br>Avg: %{y:.1f} rentals<extra></extra>",
                 )
+            )
+            peak_h = int(np.argmax(series_vals))
+            fig_hr.add_trace(
+                go.Scatter(
+                    x=[peak_h],
+                    y=[series_vals[peak_h] + 22],
+                    mode="markers",
+                    marker=dict(color="#16a34a", size=9, line=dict(color="#ffffff", width=2)),
+                    showlegend=False,
+                    hoverinfo="skip",
+                )
+            )
+            fig_hr.update_xaxes(dtick=2, title_text=None)
+            fig_hr.update_yaxes(showticklabels=True, title_text=None)
+            apply_bento_plotly_theme(fig_hr, height=265)
+            fig_hr.update_layout(
+                margin=dict(l=24, r=8, t=8, b=22),
+                showlegend=False,
+                bargap=0.42,
+            )
+            st.plotly_chart(fig_hr, use_container_width=True)
 
-            c_q3, c_q4 = st.columns(2)
-            with c_q3:
-                st.selectbox(
-                    "Weather",
-                    options=[1, 2, 3, 4],
-                    index=chosen["weather"] - 1,
-                    format_func=lambda k: {1: "1 Clear", 2: "2 Mist", 3: "3 Light Rain", 4: "4 Severe"}[k],
-                    key=w_key,
+    with b_col2:
+        with st.container(border=True):
+            win_mae = float(metadata["primary_split"]["winner_val_mae"])
+            win_rmse = float(metadata["primary_split"]["winner_val_rmse"])
+            chrono_rmsle = float(metadata["chronological_split"]["winner_val_rmsle"])
+
+            render_html(
+                f"""
+                <div class="cs-card-head">
+                  <div class="cs-card-title-wrap">
+                    <span class="cs-soft-icon cs-soft-violet">⚡</span>
+                    <span class="cs-card-title">Model Benchmark</span>
+                  </div>
+                  <span class="cs-arrow-btn">↗</span>
+                </div>
+                <div class="cs-card-sub">Log-Target Candidates & Time Baseline</div>
+                <div class="cs-split-stat-head">
+                  <div class="cs-big-num">{win_rmsle:.3f}<span style="font-size:0.85rem;font-weight:500;color:#64748b;"> RMSLE</span></div>
+                  <div class="cs-micro-grid">
+                    <div class="cs-micro-item">
+                      <div class="cs-micro-top">{win_mae:.1f} <span class="cs-ring"></span></div>
+                      <div class="cs-micro-lbl">Val MAE</div>
+                    </div>
+                    <div class="cs-micro-item">
+                      <div class="cs-micro-top">{win_rmse:.1f} <span class="cs-ring cs-ring-blue"></span></div>
+                      <div class="cs-micro-lbl">Val RMSE</div>
+                    </div>
+                    <div class="cs-micro-item">
+                      <div class="cs-micro-top">{chrono_rmsle:.3f} <span class="cs-ring cs-ring-amber"></span></div>
+                      <div class="cs-micro-lbl">Future Split</div>
+                    </div>
+                    <div class="cs-micro-item">
+                      <div class="cs-micro-top">0 <span class="cs-ring"></span></div>
+                      <div class="cs-micro-lbl">Neg Preds</div>
+                    </div>
+                  </div>
+                </div>
+                """
+            )
+
+            cmp_split_opt = st.radio(
+                "Split",
+                ["Days 15–19", "Future 2012"],
+                horizontal=True,
+                label_visibility="collapsed",
+                key="cc_bento_cmp_split",
+            )
+            cmp_key = (
+                "competition_days_1_14_vs_15_19"
+                if cmp_split_opt == "Days 15–19"
+                else "chronological_before_vs_after_2012_07_01"
+            )
+            split_cmp_df = comp_df[comp_df["split"] == cmp_key].copy()
+            compact_models = [
+                "Baseline (Hour x WorkingDay Mean)",
+                "Ridge Regression (Log Target)",
+                "Linear Regression (Log Target)",
+                "Decision Tree (Log Target)",
+                "Random Forest (Log Target)",
+                "Gradient Boosting (Log Target)",
+            ]
+            short_names = {
+                "Baseline (Hour x WorkingDay Mean)": "Time Base",
+                "Ridge Regression (Log Target)": "Ridge",
+                "Linear Regression (Log Target)": "Linear",
+                "Decision Tree (Log Target)": "Tree",
+                "Random Forest (Log Target)": "RF",
+                "Gradient Boosting (Log Target)": "GB (Win)",
+            }
+            sub_cmp = split_cmp_df[split_cmp_df["model"].isin(compact_models)].sort_values(
+                "val_rmsle", ascending=False
+            )
+            labels_x = [short_names[m] for m in sub_cmp["model"]]
+            vals_y = sub_cmp["val_rmsle"].tolist()
+            cols_cmp = [
+                "#16a34a" if m == "Gradient Boosting (Log Target)" else "#cbd5e1"
+                for m in sub_cmp["model"]
+            ]
+            fig_cmp = go.Figure(
+                go.Bar(
+                    x=labels_x,
+                    y=vals_y,
+                    marker_color=cols_cmp,
+                    text=[f"{v:.2f}" for v in vals_y],
+                    textposition="outside",
+                    hovertemplate="%{x}<br>Val RMSLE: %{y:.4f}<extra></extra>",
                 )
-            with c_q4:
-                st.selectbox(
-                    "Day Type",
-                    options=[1, 0],
-                    index=0 if chosen["workingday"] == 1 else 1,
-                    format_func=lambda k: "Working Day" if k == 1 else "Weekend / Off",
-                    key=wk_key,
+            )
+            win_x = "GB (Win)"
+            win_y = float(
+                sub_cmp.loc[
+                    sub_cmp["model"] == "Gradient Boosting (Log Target)", "val_rmsle"
+                ].iloc[0]
+            )
+            fig_cmp.add_trace(
+                go.Scatter(
+                    x=[win_x],
+                    y=[win_y + max(vals_y) * 0.14],
+                    mode="markers",
+                    marker=dict(color="#16a34a", size=9, line=dict(color="#ffffff", width=2)),
+                    showlegend=False,
+                    hoverinfo="skip",
                 )
+            )
+            fig_cmp.update_yaxes(range=[0, max(vals_y) * 1.28], title_text=None)
+            fig_cmp.update_xaxes(title_text=None)
+            apply_bento_plotly_theme(fig_cmp, height=265)
+            fig_cmp.update_layout(
+                margin=dict(l=24, r=8, t=8, b=22),
+                showlegend=False,
+                bargap=0.45,
+            )
+            st.plotly_chart(fig_cmp, use_container_width=True)
 
 
 def render_demand_explorer(train_df: pd.DataFrame) -> None:
@@ -2047,7 +1922,7 @@ def main() -> None:
     )
 
     with tab_cc:
-        render_command_center(data, pipeline)
+        render_command_center(data)
     with tab_de:
         render_demand_explorer(data["train_df"])
     with tab_ps:
