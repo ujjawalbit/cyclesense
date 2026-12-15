@@ -1,4 +1,4 @@
-"""CycleSense Interactive White-Themed Glassmorphism Dashboard (Phase 7)."""
+"""CycleSense White-Themed Glassmorphism Bento Dashboard (Phase 7)."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-# Ensure pickled custom transformer and target inverse function resolve in fresh processes
+# Ensure custom transformer & target inverse function resolve when loading joblib
 from src.config import (  # noqa: E402
     MODELS_DIR,
     RAW_INPUT_COLUMNS,
@@ -33,36 +33,41 @@ from src.modeling import expm1_clip_nonneg  # noqa: F401, E402
 from src.validation import clip_predictions  # noqa: E402
 
 st.set_page_config(
-    page_title="CycleSense — Urban Mobility Intelligence",
+    page_title="CycleSense — Smarter Mobility Insights",
     page_icon="🚲",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="collapsed",
 )
 
 
-def inject_white_glass_css() -> None:
-    """Apply accessible light/white glassmorphism design tokens and frosted glass surfaces."""
-    st.markdown(
+def render_html(html: str) -> None:
+    """Strip indentation and blank lines so Markdown never treats HTML as code blocks."""
+    cleaned = "\n".join(line.lstrip() for line in html.splitlines() if line.strip())
+    st.markdown(cleaned, unsafe_allow_html=True)
+
+
+def inject_bento_glass_css() -> None:
+    """Inject modern white bento + periwinkle glassmorphism styling."""
+    render_html(
         """
         <style>
         :root {
           color-scheme: light;
           --in-oklab: ;
-          --cs-text-primary: #0f172a;
-          --cs-text-secondary: #334155;
+          --cs-bg: #f4f7fc;
+          --cs-card: #ffffff;
+          --cs-card-border: rgba(219, 228, 243, 0.95);
+          --cs-text: #0f172a;
           --cs-text-muted: #475569;
-          --cs-cyan: #0284c7;
-          --cs-cyan-bright: #06b6d4;
-          --cs-violet: #7c3aed;
-          --cs-emerald: #059669;
-          --cs-amber: #b45309;
-          --cs-glass-bg: rgba(255, 255, 255, 0.76);
-          --cs-glass-bg-strong: rgba(255, 255, 255, 0.88);
-          --cs-glass-border: rgba(148, 163, 184, 0.42);
-          --cs-glass-highlight: rgba(255, 255, 255, 0.96);
-          --cs-shadow-soft: 0 10px 30px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.05);
-          --cs-shadow-hover: 0 14px 36px rgba(2, 132, 199, 0.12), 0 4px 12px rgba(124, 58, 237, 0.08);
-          --cs-radius: 18px;
+          --cs-text-soft: #64748b;
+          --cs-cobalt: #4b6fe0;
+          --cs-cobalt-deep: #3b5bdb;
+          --cs-sky: #6b87ea;
+          --cs-emerald: #16a34a;
+          --cs-amber: #d97706;
+          --cs-rose: #dc2626;
+          --cs-shadow: 0 10px 28px rgba(30, 58, 138, 0.055), 0 1px 3px rgba(15, 23, 42, 0.04);
+          --cs-shadow-hover: 0 16px 34px rgba(59, 91, 219, 0.11), 0 4px 10px rgba(15, 23, 42, 0.05);
         }
 
         @supports (background: linear-gradient(in oklab, white, black)) {
@@ -71,218 +76,629 @@ def inject_white_glass_css() -> None:
           }
         }
 
-        /* Airy bright white-glass canvas with subtle cyan & lavender ambient glow */
         .stApp {
-          background-color: #f8fafc;
+          background-color: var(--cs-bg);
           background-image:
-            radial-gradient(circle at 8% 12%, rgba(6, 182, 212, 0.14), transparent 36%),
-            radial-gradient(circle at 92% 10%, rgba(124, 58, 237, 0.12), transparent 34%),
-            radial-gradient(circle at 50% 95%, rgba(14, 165, 233, 0.10), transparent 45%),
-            linear-gradient(135deg var(--in-oklab), #ffffff 0%, #f1f7ff 52%, #f7f3ff 100%);
-          background-attachment: fixed;
-          color: var(--cs-text-primary);
+            radial-gradient(circle at 12% 8%, rgba(99, 132, 240, 0.09), transparent 34%),
+            radial-gradient(circle at 90% 18%, rgba(165, 180, 252, 0.10), transparent 32%),
+            linear-gradient(180deg var(--in-oklab), #f6f8fd 0%, #f1f5fb 100%);
+          color: var(--cs-text);
         }
 
-        /* Keep sidebar frosted white and crisp */
-        section[data-testid="stSidebar"] {
-          background: rgba(255, 255, 255, 0.78);
-          backdrop-filter: blur(18px) saturate(160%);
-          -webkit-backdrop-filter: blur(18px) saturate(160%);
-          border-right: 1px solid var(--cs-glass-border);
+        /* Tighten top padding while preserving Streamlit header button cleanly */
+        .block-container {
+          padding-top: 1.65rem !important;
+          padding-bottom: 2.2rem !important;
+          max-width: 1380px;
         }
 
-        /* Hero & Glass Cards */
-        .cs-glass-hero {
-          background: var(--cs-glass-bg-strong);
-          backdrop-filter: blur(22px) saturate(170%);
-          -webkit-backdrop-filter: blur(22px) saturate(170%);
-          border: 1px solid var(--cs-glass-border);
-          box-shadow: var(--cs-shadow-soft), inset 0 1px 0 var(--cs-glass-highlight);
-          border-radius: 22px;
-          padding: 1.4rem 1.75rem;
-          margin-bottom: 1.15rem;
+        /* Hero Gradient Banner + 3D Glass Capsule Backdrop */
+        .cs-hero-shell {
+          position: relative;
+          border-radius: 26px;
+          padding: 1.35rem 1.75rem 3.85rem 1.75rem;
+          color: #ffffff;
+          overflow: clip;
+          background:
+            radial-gradient(circle at 58% 36%, rgba(255, 255, 255, 0.34), transparent 34%),
+            radial-gradient(circle at 82% 22%, rgba(199, 210, 254, 0.45), transparent 38%),
+            linear-gradient(125deg var(--in-oklab), #4668d8 0%, #6480e6 46%, #88a0f4 76%, #5371dc 100%);
+          box-shadow: 0 18px 42px rgba(59, 91, 219, 0.18);
+          border: 1px solid rgba(255, 255, 255, 0.35);
         }
 
-        .cs-glass-card {
-          background: var(--cs-glass-bg);
-          backdrop-filter: blur(18px) saturate(160%);
-          -webkit-backdrop-filter: blur(18px) saturate(160%);
-          border: 1px solid var(--cs-glass-border);
-          box-shadow: var(--cs-shadow-soft), inset 0 1px 0 var(--cs-glass-highlight);
-          border-radius: var(--cs-radius);
-          padding: 1.1rem 1.25rem;
-          margin-bottom: 0.9rem;
+        .cs-hero-art {
+          position: absolute;
+          inset-inline-end: 10%;
+          inset-block-end: -22px;
+          width: 440px;
+          height: 250px;
+          pointer-events: none;
+          opacity: 0.94;
         }
 
-        @media (prefers-reduced-motion: no-preference) {
-          .cs-glass-card {
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-          }
-          .cs-glass-card:hover {
-            transform: translateY(-2px);
-            box-shadow: var(--cs-shadow-hover), inset 0 1px 0 var(--cs-glass-highlight);
-          }
+        .cs-hero-art svg {
+          display: block;
+          width: 100%;
+          height: 100%;
         }
 
-        .cs-eyebrow {
-          font-size: 0.78rem;
-          font-weight: 700;
-          letter-spacing: 0.08em;
-          text-transform: uppercase;
-          color: var(--cs-cyan);
-          margin-bottom: 0.3rem;
+        .cs-hero-topbar {
+          position: relative;
+          z-index: 2;
+          display: flex;
+          flex-wrap: wrap;
+          justify-content: space-between;
+          align-items: center;
+          gap: 0.75rem;
+          margin-bottom: 1.55rem;
         }
 
-        .cs-hero-title {
-          font-size: 1.85rem;
-          font-weight: 800;
-          color: var(--cs-text-primary);
-          margin: 0 0 0.35rem 0;
+        .cs-pill-search {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.55rem;
+          background: rgba(255, 255, 255, 0.22);
+          backdrop-filter: blur(16px) saturate(160%);
+          -webkit-backdrop-filter: blur(16px) saturate(160%);
+          border: 1px solid rgba(255, 255, 255, 0.36);
+          border-radius: 999px;
+          padding: 0.48rem 1.05rem;
+          font-size: 0.85rem;
+          font-weight: 500;
+          color: #ffffff;
+        }
+
+        .cs-hero-right {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.6rem;
+        }
+
+        .cs-icon-circle {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 38px;
+          height: 38px;
+          border-radius: 999px;
+          background: rgba(255, 255, 255, 0.22);
+          backdrop-filter: blur(16px);
+          border: 1px solid rgba(255, 255, 255, 0.36);
+          color: #ffffff;
+          font-size: 0.95rem;
+        }
+
+        .cs-profile-pill {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.6rem;
+          background: rgba(255, 255, 255, 0.22);
+          backdrop-filter: blur(16px) saturate(160%);
+          -webkit-backdrop-filter: blur(16px) saturate(160%);
+          border: 1px solid rgba(255, 255, 255, 0.36);
+          border-radius: 999px;
+          padding: 0.34rem 0.9rem 0.34rem 0.45rem;
+          color: #ffffff;
+          font-size: 0.82rem;
           line-height: 1.2;
         }
 
-        .cs-hero-subtitle {
-          font-size: 0.96rem;
-          color: var(--cs-text-secondary);
-          margin: 0;
-          line-height: 1.5;
+        .cs-avatar-badge {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 30px;
+          height: 30px;
+          border-radius: 999px;
+          background: rgba(15, 23, 42, 0.72);
+          color: #ffffff;
+          font-size: 0.88rem;
+          font-weight: 700;
         }
 
-        .cs-kpi-label {
-          font-size: 0.78rem;
+        .cs-hero-copy {
+          position: relative;
+          z-index: 2;
+          max-width: 540px;
+        }
+
+        .cs-hero-kicker {
+          font-size: 0.92rem;
+          font-weight: 500;
+          color: rgba(255, 255, 255, 0.92);
+          margin-bottom: 0.45rem;
+        }
+
+        .cs-hero-headline {
+          font-size: clamp(1.95rem, 3.2vw, 2.75rem);
           font-weight: 700;
-          text-transform: uppercase;
-          letter-spacing: 0.05em;
+          line-height: 1.12;
+          letter-spacing: -0.02em;
+          margin: 0 0 0.6rem 0;
+          color: #ffffff;
+        }
+
+        .cs-hero-sub {
+          font-size: 0.93rem;
+          line-height: 1.5;
+          color: rgba(255, 255, 255, 0.88);
+          margin: 0;
+        }
+
+        /* 5 Overlapping Glass Pills across the Hero Edge */
+        .cs-hero-strip {
+          position: relative;
+          z-index: 4;
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+          gap: 0.85rem;
+          margin: -2.45rem 1.25rem 1.2rem 1.25rem;
+          align-items: stretch;
+        }
+
+        .cs-strip-glass {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 0.65rem;
+          padding: 0.9rem 1rem;
+          border-radius: 18px;
+          background: rgba(255, 255, 255, 0.26);
+          backdrop-filter: blur(22px) saturate(175%);
+          -webkit-backdrop-filter: blur(22px) saturate(175%);
+          border: 1px solid rgba(255, 255, 255, 0.48);
+          box-shadow: 0 10px 26px rgba(30, 58, 138, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+          color: #ffffff;
+          min-width: 0;
+        }
+
+        .cs-strip-glass-active {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 0.65rem;
+          padding: 1rem 1.1rem;
+          border-radius: 20px;
+          background: #ffffff;
+          border: 1px solid rgba(219, 228, 243, 0.95);
+          box-shadow: 0 14px 32px rgba(30, 58, 138, 0.12);
+          color: var(--cs-text);
+          transform: translateY(-6px);
+          min-width: 0;
+        }
+
+        .cs-strip-left {
+          display: flex;
+          align-items: center;
+          gap: 0.72rem;
+          min-width: 0;
+        }
+
+        .cs-strip-icon {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 38px;
+          height: 38px;
+          border-radius: 11px;
+          flex-shrink: 0;
+          font-size: 1rem;
+          background: rgba(255, 255, 255, 0.24);
+          border: 1px solid rgba(255, 255, 255, 0.42);
+        }
+
+        .cs-strip-glass-active .cs-strip-icon {
+          background: #eef3ff;
+          border: 1px solid #dbe4ff;
+          color: var(--cs-cobalt);
+        }
+
+        .cs-strip-label {
+          font-size: 0.76rem;
+          font-weight: 500;
+          opacity: 0.92;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        .cs-strip-glass-active .cs-strip-label {
           color: var(--cs-text-muted);
+          opacity: 1;
+        }
+
+        .cs-strip-val-row {
+          display: flex;
+          align-items: baseline;
+          gap: 0.42rem;
+          flex-wrap: wrap;
+        }
+
+        .cs-strip-val {
+          font-size: 1.28rem;
+          font-weight: 700;
+          line-height: 1.15;
+        }
+
+        .cs-delta-pos {
+          font-size: 0.74rem;
+          font-weight: 700;
+          color: #bbf7d0;
+        }
+
+        .cs-strip-glass-active .cs-delta-pos {
+          color: var(--cs-emerald);
+        }
+
+        .cs-strip-chevron {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 26px;
+          height: 26px;
+          border-radius: 999px;
+          flex-shrink: 0;
+          font-size: 0.85rem;
+          background: rgba(255, 255, 255, 0.24);
+          color: #ffffff;
+        }
+
+        .cs-strip-glass-active .cs-strip-chevron {
+          background: #f1f5f9;
+          color: var(--cs-text-muted);
+        }
+
+        /* Navigation Pill Tabs */
+        .stTabs [data-baseweb="tab-list"] {
+          gap: 0.5rem;
+          background: rgba(255, 255, 255, 0.88);
+          backdrop-filter: blur(14px);
+          padding: 0.42rem;
+          border-radius: 999px;
+          border: 1px solid var(--cs-card-border);
+          box-shadow: var(--cs-shadow);
+          width: fit-content;
+          margin-bottom: 1rem;
+        }
+
+        .stTabs [data-baseweb="tab"] {
+          border-radius: 999px;
+          padding: 0.46rem 1.05rem;
+          font-size: 0.86rem;
+          font-weight: 600;
+          color: var(--cs-text-muted);
+          background: transparent;
+          border: none;
+        }
+
+        .stTabs [aria-selected="true"] {
+          background: #0f172a !important;
+          color: #ffffff !important;
+          box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
+        }
+
+        .stTabs [data-baseweb="tab-highlight"],
+        .stTabs [data-baseweb="tab-border"] {
+          display: none;
+        }
+
+        /* Pure White Elevated Bento Cards via st.container(border=True) */
+        div[data-testid="stVerticalBlockBorderWrapper"] {
+          background: var(--cs-card);
+          border: 1px solid var(--cs-card-border) !important;
+          border-radius: 22px !important;
+          box-shadow: var(--cs-shadow);
+          padding: 0.95rem 1.15rem !important;
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+          div[data-testid="stVerticalBlockBorderWrapper"],
+          .cs-bento-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+          }
+          .cs-bento-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--cs-shadow-hover);
+          }
+        }
+
+        /* Pure HTML Bento Sparkline Cards Grid */
+        .cs-bento-grid-3 {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+          gap: 0.95rem;
+          margin-bottom: 0.95rem;
+        }
+
+        .cs-bento-card {
+          background: var(--cs-card);
+          border: 1px solid var(--cs-card-border);
+          border-radius: 22px;
+          padding: 1.05rem 1.15rem;
+          box-shadow: var(--cs-shadow);
+          min-width: 0;
+        }
+
+        .cs-card-head {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 0.5rem;
+          margin-bottom: 0.55rem;
+        }
+
+        .cs-card-title-wrap {
+          display: flex;
+          align-items: center;
+          gap: 0.55rem;
+          min-width: 0;
+        }
+
+        .cs-soft-icon {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 32px;
+          height: 32px;
+          border-radius: 10px;
+          font-size: 0.92rem;
+          flex-shrink: 0;
+        }
+
+        .cs-soft-blue { background: #eff6ff; color: #2563eb; border: 1px solid #dbeafe; }
+        .cs-soft-green { background: #f0fdf4; color: #16a34a; border: 1px solid #dcfce7; }
+        .cs-soft-amber { background: #fffbeb; color: #d97706; border: 1px solid #fef3c7; }
+        .cs-soft-violet { background: #f5f3ff; color: #7c3aed; border: 1px solid #ede9fe; }
+
+        .cs-card-title {
+          font-size: 0.93rem;
+          font-weight: 600;
+          color: var(--cs-text);
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        .cs-arrow-btn {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 28px;
+          height: 28px;
+          border-radius: 999px;
+          background: #f8fafc;
+          border: 1px solid #e2e8f0;
+          color: var(--cs-text-muted);
+          font-size: 0.82rem;
+          flex-shrink: 0;
+        }
+
+        .cs-card-sub {
+          font-size: 0.78rem;
+          color: var(--cs-text-soft);
           margin-bottom: 0.35rem;
         }
 
-        .cs-kpi-value {
-          font-size: 1.7rem;
-          font-weight: 800;
-          color: var(--cs-text-primary);
-          line-height: 1.15;
-          margin-bottom: 0.25rem;
+        .cs-metric-row {
+          display: flex;
+          align-items: center;
+          gap: 0.55rem;
+          margin-bottom: 0.75rem;
         }
 
-        .cs-kpi-note {
+        .cs-big-num {
+          font-size: 1.95rem;
+          font-weight: 700;
+          letter-spacing: -0.02em;
+          color: var(--cs-text);
+          line-height: 1.1;
+        }
+
+        .cs-trend-circle-up {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 24px;
+          height: 24px;
+          border-radius: 999px;
+          background: #22c55e;
+          color: #ffffff;
+          font-size: 0.76rem;
+          font-weight: 800;
+        }
+
+        .cs-trend-circle-down {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 24px;
+          height: 24px;
+          border-radius: 999px;
+          background: #dc2626;
+          color: #ffffff;
+          font-size: 0.76rem;
+          font-weight: 800;
+        }
+
+        .cs-spark-bars {
+          display: flex;
+          align-items: flex-end;
+          gap: 3px;
+          height: 44px;
+          padding: 0.15rem 0;
+        }
+
+        .cs-spark-bar {
+          flex: 1;
+          border-radius: 3px;
+          min-width: 2px;
+        }
+
+        .cs-spark-foot {
+          display: flex;
+          justify-content: space-between;
+          font-size: 0.72rem;
+          color: var(--cs-text-soft);
+          margin-top: 0.25rem;
+        }
+
+        /* 2x2 Micro-stat Ring Grid inside Medium Bento Cards */
+        .cs-split-stat-head {
+          display: flex;
+          justify-content: space-between;
+          align-items: flex-start;
+          gap: 0.75rem;
+          margin-bottom: 0.35rem;
+        }
+
+        .cs-micro-grid {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 0.45rem 0.9rem;
+        }
+
+        .cs-micro-item {
+          display: flex;
+          flex-direction: column;
+        }
+
+        .cs-micro-top {
+          display: flex;
+          align-items: center;
+          gap: 0.35rem;
+          font-size: 0.92rem;
+          font-weight: 700;
+          color: var(--cs-text);
+        }
+
+        .cs-micro-lbl {
+          font-size: 0.72rem;
+          color: var(--cs-text-soft);
+        }
+
+        .cs-ring {
+          display: inline-block;
+          width: 9px;
+          height: 9px;
+          border-radius: 999px;
+          border: 2.5px solid #16a34a;
+          background: #ffffff;
+        }
+
+        .cs-ring-amber { border-color: #d97706; }
+        .cs-ring-blue { border-color: #2563eb; }
+        .cs-ring-rose { border-color: #dc2626; }
+
+        /* Chat Assistant Bubbles (Right Panel) */
+        .cs-chat-bot {
+          display: flex;
+          align-items: flex-start;
+          gap: 0.55rem;
+          margin-bottom: 0.65rem;
+        }
+
+        .cs-bot-avatar {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 28px;
+          height: 28px;
+          border-radius: 999px;
+          background: #eff6ff;
+          border: 1px solid #dbeafe;
+          color: var(--cs-cobalt);
+          font-size: 0.85rem;
+          flex-shrink: 0;
+          margin-top: 2px;
+        }
+
+        .cs-bot-bubble {
+          background: #f5f7fc;
+          border: 1px solid #e6ecf7;
+          border-radius: 14px;
+          padding: 0.62rem 0.85rem;
           font-size: 0.84rem;
-          color: var(--cs-text-secondary);
+          color: var(--cs-text);
+          line-height: 1.42;
+        }
+
+        .cs-user-row {
+          display: flex;
+          justify-content: flex-end;
+          margin-bottom: 0.65rem;
+        }
+
+        .cs-user-bubble {
+          background: linear-gradient(135deg var(--in-oklab), #4b6fe0, #6480e6);
+          color: #ffffff;
+          border-radius: 14px 14px 4px 14px;
+          padding: 0.62rem 0.9rem;
+          font-size: 0.83rem;
+          line-height: 1.42;
+          max-width: 90%;
+          box-shadow: 0 6px 16px rgba(75, 111, 224, 0.22);
         }
 
         .cs-badge {
           display: inline-flex;
           align-items: center;
-          gap: 0.35rem;
-          padding: 0.24rem 0.68rem;
+          gap: 0.3rem;
+          padding: 0.22rem 0.65rem;
           border-radius: 999px;
-          font-size: 0.78rem;
+          font-size: 0.76rem;
           font-weight: 700;
-          border: 1px solid rgba(2, 132, 199, 0.35);
-          background: rgba(224, 242, 254, 0.85);
-          color: #075985;
+          border: 1px solid #bfdbfe;
+          background: #eff6ff;
+          color: #1e40af;
         }
 
-        .cs-badge-violet {
-          border-color: rgba(124, 58, 237, 0.35);
-          background: rgba(237, 233, 254, 0.88);
-          color: #5b21b6;
-        }
-
-        .cs-badge-emerald {
-          border-color: rgba(5, 150, 105, 0.35);
-          background: rgba(209, 250, 229, 0.88);
-          color: #065f46;
-        }
-
-        .cs-badge-amber {
-          border-color: rgba(180, 83, 9, 0.35);
-          background: rgba(254, 243, 199, 0.9);
-          color: #92400e;
-        }
+        .cs-badge-emerald { border-color: #bbf7d0; background: #f0fdf4; color: #166534; }
+        .cs-badge-violet { border-color: #ddd6fe; background: #f5f3ff; color: #5b21b6; }
+        .cs-badge-amber { border-color: #fde68a; background: #fffbeb; color: #92400e; }
 
         .cs-banner {
-          background: rgba(255, 255, 255, 0.82);
-          backdrop-filter: blur(14px);
-          border-left: 4px solid var(--cs-cyan);
-          border-top: 1px solid var(--cs-glass-border);
-          border-right: 1px solid var(--cs-glass-border);
-          border-bottom: 1px solid var(--cs-glass-border);
-          border-radius: 12px;
-          padding: 0.85rem 1.05rem;
-          margin: 0.6rem 0 1rem 0;
-          color: var(--cs-text-secondary);
-          font-size: 0.9rem;
+          background: #ffffff;
+          border-left: 4px solid var(--cs-cobalt);
+          border-top: 1px solid var(--cs-card-border);
+          border-right: 1px solid var(--cs-card-border);
+          border-bottom: 1px solid var(--cs-card-border);
+          border-radius: 14px;
+          padding: 0.8rem 1rem;
+          margin-bottom: 0.9rem;
+          font-size: 0.88rem;
+          color: var(--cs-text-muted);
+          box-shadow: var(--cs-shadow);
         }
 
-        /* Glassy Streamlit Tabs */
-        .stTabs [data-baseweb="tab-list"] {
-          gap: 0.5rem;
-          background: rgba(255, 255, 255, 0.65);
-          backdrop-filter: blur(16px);
-          padding: 0.4rem;
-          border-radius: 16px;
-          border: 1px solid var(--cs-glass-border);
-          box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
-        }
-
-        .stTabs [data-baseweb="tab"] {
-          border-radius: 12px;
-          padding: 0.55rem 1.05rem;
-          font-weight: 600;
-          color: var(--cs-text-secondary);
-          background: transparent;
-        }
-
-        .stTabs [aria-selected="true"] {
-          background: #ffffff !important;
-          color: var(--cs-cyan) !important;
-          box-shadow: 0 4px 12px rgba(2, 132, 199, 0.14);
-          border: 1px solid rgba(2, 132, 199, 0.28);
-        }
-
-        /* Style Plotly containers inside soft glass panels */
-        div[data-testid="stPlotlyChart"] {
-          background: rgba(255, 255, 255, 0.72);
-          backdrop-filter: blur(16px);
-          border: 1px solid var(--cs-glass-border);
-          border-radius: var(--cs-radius);
-          padding: 0.65rem 0.75rem;
-          box-shadow: var(--cs-shadow-soft);
-        }
-
-        /* Forced Colors / Windows High Contrast compatibility */
+        /* Forced Colors / Windows High Contrast fallback */
         @media (forced-colors: active) {
-          .cs-glass-hero,
-          .cs-glass-card,
+          .cs-hero-shell,
+          .cs-strip-glass,
+          .cs-strip-glass-active,
+          .cs-bento-card,
           .cs-banner,
-          div[data-testid="stPlotlyChart"],
-          .stTabs [data-baseweb="tab-list"] {
+          div[data-testid="stVerticalBlockBorderWrapper"] {
             border: 1px solid CanvasText !important;
             background: Canvas !important;
             color: CanvasText !important;
             box-shadow: none !important;
           }
-          .cs-badge {
-            border: 1px solid CanvasText !important;
-          }
         }
         </style>
-        """,
-        unsafe_allow_html=True,
+        """
     )
 
 
 @st.cache_resource
 def load_saved_pipeline():
     """Load the persisted winning scikit-learn pipeline from models/cyclesense_pipeline.joblib."""
-    model_path = MODELS_DIR / "cyclesense_pipeline.joblib"
-    return joblib.load(model_path)
+    return joblib.load(MODELS_DIR / "cyclesense_pipeline.joblib")
 
 
 @st.cache_data
 def load_dashboard_data() -> dict[str, Any]:
-    """Load historical CSVs and verified Phase 1-6 evaluation outputs."""
+    """Load dataset and verified Phase 1-6 reports."""
     train_df = pd.read_csv(resolve_data_path("train.csv"))
     train_df["datetime"] = pd.to_datetime(train_df["datetime"], errors="raise")
     train_df.sort_values("datetime", inplace=True)
@@ -319,41 +735,26 @@ def load_dashboard_data() -> dict[str, Any]:
     }
 
 
-def apply_light_plotly_theme(fig: go.Figure, height: int = 380) -> go.Figure:
-    """Apply crisp light typography and transparent glass-friendly plot surfaces."""
+def apply_bento_plotly_theme(fig: go.Figure, height: int = 310) -> go.Figure:
+    """Apply clean, crisp white-card Plotly styling."""
     fig.update_layout(
         template="plotly_white",
         height=height,
         paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(255,255,255,0.45)",
-        font=dict(color="#0f172a", size=12),
-        title_font=dict(color="#0f172a", size=15),
-        margin=dict(l=40, r=24, t=52, b=40),
+        plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(color="#0f172a", size=11.5),
+        title_font=dict(color="#0f172a", size=14),
+        margin=dict(l=28, r=16, t=34, b=28),
         legend=dict(
-            bgcolor="rgba(255,255,255,0.75)",
-            bordercolor="rgba(148,163,184,0.35)",
+            bgcolor="rgba(255,255,255,0.85)",
+            bordercolor="rgba(219,228,243,0.9)",
             borderwidth=1,
         ),
         hoverlabel=dict(bgcolor="#ffffff", font_color="#0f172a"),
     )
-    fig.update_xaxes(gridcolor="rgba(148, 163, 184, 0.24)", zeroline=False)
-    fig.update_yaxes(gridcolor="rgba(148, 163, 184, 0.24)", zeroline=False)
+    fig.update_xaxes(gridcolor="rgba(226, 232, 240, 0.55)", zeroline=False)
+    fig.update_yaxes(gridcolor="rgba(226, 232, 240, 0.55)", zeroline=False)
     return fig
-
-
-def kpi_card(label: str, value: str, note: str, badge_html: str = "") -> None:
-    """Render an accessible white glass KPI card."""
-    st.markdown(
-        f"""
-        <div class="cs-glass-card">
-          <div class="cs-kpi-label">{label}</div>
-          <div class="cs-kpi-value">{value}</div>
-          <div class="cs-kpi-note">{note}</div>
-          {f'<div style="margin-top:0.55rem">{badge_html}</div>' if badge_html else ''}
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
 
 
 def infer_season_from_month(month: int) -> int:
@@ -381,243 +782,611 @@ def demand_regime_badge(predicted_count: float) -> tuple[str, str]:
 def predict_single_hour(pipeline, row_dict: dict[str, Any]) -> float:
     """Run the saved pipeline on a single raw input dictionary and clip at zero."""
     df_row = pd.DataFrame([row_dict])[RAW_INPUT_COLUMNS]
-    pred = float(clip_predictions(pipeline.predict(df_row))[0])
-    return pred
+    return float(clip_predictions(pipeline.predict(df_row))[0])
+
+
+def build_sparkline_bars(values: list[float], color_strong: str, color_soft: str) -> str:
+    """Generate clean vertical rounded CSS sparkline bars normalized to container height."""
+    max_v = max(values) if values and max(values) > 0 else 1.0
+    threshold = max_v * 0.68
+    bars_html = []
+    for v in values:
+        pct = max(14, int(round((v / max_v) * 100)))
+        fill = color_strong if v >= threshold else color_soft
+        bars_html.append(
+            f'<div class="cs-spark-bar" style="height:{pct}%;background:{fill};"></div>'
+        )
+    return "".join(bars_html)
+
+
+def render_hero_and_strip(data: dict[str, Any]) -> None:
+    """Render the signature periwinkle-glass hero with 3D capsule SVG and 5 overlapping glass cards."""
+    train_df: pd.DataFrame = data["train_df"]
+    metadata: dict[str, Any] = data["metadata"]
+    audit: dict[str, Any] = data["audit"]
+
+    mean_2011 = float(train_df.loc[train_df["year"] == 2011, "count"].mean())
+    mean_2012 = float(train_df.loc[train_df["year"] == 2012, "count"].mean())
+    yoy_pct = ((mean_2012 - mean_2011) / mean_2011) * 100.0 if mean_2011 > 0 else 0.0
+    val_rmsle = float(metadata["primary_split"]["winner_val_rmsle"])
+    val_mae = float(metadata["primary_split"]["winner_val_mae"])
+    test_rows = int(metadata["test_prediction_rows"])
+
+    hero_svg = """
+    <svg viewBox="0 0 440 250" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="capGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.72"/>
+          <stop offset="45%" stop-color="#dbeafe" stop-opacity="0.34"/>
+          <stop offset="100%" stop-color="#3b5bdb" stop-opacity="0.55"/>
+        </linearGradient>
+        <linearGradient id="rimGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+          <stop offset="100%" stop-color="#93c5fd" stop-opacity="0.3"/>
+        </linearGradient>
+      </defs>
+      <g transform="translate(80, 210)">
+        <rect x="-24" y="-125" width="48" height="115" rx="24" transform="rotate(-55)" fill="url(#capGrad)" stroke="url(#rimGrad)" stroke-width="2"/>
+        <rect x="-24" y="-145" width="48" height="128" rx="24" transform="rotate(-27)" fill="url(#capGrad)" stroke="url(#rimGrad)" stroke-width="2"/>
+        <rect x="-24" y="-155" width="48" height="135" rx="24" transform="rotate(0)" fill="url(#capGrad)" stroke="url(#rimGrad)" stroke-width="2.2"/>
+        <rect x="-24" y="-145" width="48" height="128" rx="24" transform="rotate(27)" fill="url(#capGrad)" stroke="url(#rimGrad)" stroke-width="2"/>
+        <rect x="-24" y="-125" width="48" height="115" rx="24" transform="rotate(55)" fill="url(#capGrad)" stroke="url(#rimGrad)" stroke-width="2"/>
+      </g>
+    </svg>
+    """
+
+    render_html(
+        f"""
+        <div class="cs-hero-shell">
+          <div class="cs-hero-art">{hero_svg}</div>
+          <div class="cs-hero-topbar">
+            <div class="cs-pill-search">
+              <span>🔍</span>
+              <span>CycleSense · Capital Bikeshare D.C. (2011–2012) · Hourly Forecasting</span>
+            </div>
+            <div class="cs-hero-right">
+              <div class="cs-icon-circle" title="What-If Estimator Active">⚡</div>
+              <div class="cs-profile-pill">
+                <span class="cs-avatar-badge">GB</span>
+                <div>
+                  <div style="font-weight:700;">Gradient Boosting</div>
+                  <div style="font-size:0.72rem;opacity:0.86;">Log Target · Active</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="cs-hero-copy">
+            <div class="cs-hero-kicker">Welcome to CycleSense 👋</div>
+            <h1 class="cs-hero-headline">Your Mobility,<br/>Smarter Insights</h1>
+            <p class="cs-hero-sub">
+              Explore city-wide hourly bicycle demand, inspect validation across five models, and run real-time what-if forecasts.
+            </p>
+          </div>
+        </div>
+
+        <div class="cs-hero-strip">
+          <div class="cs-strip-glass">
+            <div class="cs-strip-left">
+              <div class="cs-strip-icon">🕒</div>
+              <div>
+                <div class="cs-strip-label">Labelled Hours</div>
+                <div class="cs-strip-val-row">
+                  <span class="cs-strip-val">{audit['shapes']['train'][0]:,}</span>
+                  <span class="cs-delta-pos">0 nulls</span>
+                </div>
+              </div>
+            </div>
+            <span class="cs-strip-chevron">›</span>
+          </div>
+
+          <div class="cs-strip-glass">
+            <div class="cs-strip-left">
+              <div class="cs-strip-icon">📈</div>
+              <div>
+                <div class="cs-strip-label">2012 Growth</div>
+                <div class="cs-strip-val-row">
+                  <span class="cs-strip-val">+{yoy_pct:.1f}%</span>
+                  <span class="cs-delta-pos">↑ YoY</span>
+                </div>
+              </div>
+            </div>
+            <span class="cs-strip-chevron">›</span>
+          </div>
+
+          <div class="cs-strip-glass-active">
+            <div class="cs-strip-left">
+              <div class="cs-strip-icon">🎯</div>
+              <div>
+                <div class="cs-strip-label">Validation RMSLE</div>
+                <div class="cs-strip-val-row">
+                  <span class="cs-strip-val">{val_rmsle:.4f}</span>
+                  <span class="cs-delta-pos">↓ #1 Best</span>
+                </div>
+              </div>
+            </div>
+            <span class="cs-strip-chevron">›</span>
+          </div>
+
+          <div class="cs-strip-glass">
+            <div class="cs-strip-left">
+              <div class="cs-strip-icon">🚲</div>
+              <div>
+                <div class="cs-strip-label">Validation MAE</div>
+                <div class="cs-strip-val-row">
+                  <span class="cs-strip-val">{val_mae:.1f}</span>
+                  <span class="cs-delta-pos">bikes/hr</span>
+                </div>
+              </div>
+            </div>
+            <span class="cs-strip-chevron">›</span>
+          </div>
+
+          <div class="cs-strip-glass">
+            <div class="cs-strip-left">
+              <div class="cs-strip-icon">🧪</div>
+              <div>
+                <div class="cs-strip-label">Test Forecasts</div>
+                <div class="cs-strip-val-row">
+                  <span class="cs-strip-val">{test_rows:,}</span>
+                  <span class="cs-delta-pos">ready</span>
+                </div>
+              </div>
+            </div>
+            <span class="cs-strip-chevron">›</span>
+          </div>
+        </div>
+        """
+    )
 
 
 def render_sidebar(metadata: dict[str, Any], audit: dict[str, Any]) -> None:
-    """Render compact project metadata and scope guardrails in the frosted sidebar."""
+    """Compact optional sidebar with scope discipline and pipeline audit summary."""
     with st.sidebar:
-        st.markdown(
-            """
-            <div class="cs-glass-card">
-              <div class="cs-eyebrow">Active Pipeline</div>
-              <div style="font-size:1.1rem;font-weight:800;color:#0f172a;">Gradient Boosting (Log Target)</div>
-              <div style="margin-top:0.45rem;">
-                <span class="cs-badge cs-badge-emerald">✓ Selected Winner</span>
-              </div>
-              <p style="margin-top:0.65rem;font-size:0.86rem;color:#334155;margin-bottom:0;">
-                Validation RMSLE: <strong>0.3060</strong><br/>
-                Validation MAE: <strong>28.15</strong> / hr<br/>
-                Validation RMSE: <strong>46.32</strong> / hr<br/>
-                Chronological RMSLE: <strong>0.3275</strong>
-              </p>
-            </div>
-            """,
-            unsafe_allow_html=True,
+        st.markdown("#### CycleSense Pipeline Info")
+        st.info(
+            f"**Selected Model:** {metadata['winner_model']}\n\n"
+            f"**Primary Val RMSLE:** {metadata['primary_split']['winner_val_rmsle']:.4f}\n\n"
+            f"**Chronological RMSLE:** {metadata['chronological_split']['winner_val_rmsle']:.4f}"
+        )
+        st.markdown("**Scope Guardrails**")
+        st.caption(
+            "• City-wide hourly rental count (`count`) only—no station IDs.\n"
+            "• `casual` & `registered` excluded to prevent target leakage.\n"
+            "• What-if inputs are user-entered (no live weather API).\n"
+            f"• Weather code 4 has only {audit['weather_counts']['train'].get('4', 1)} training row."
         )
 
-        st.markdown(
+
+def render_command_center(data: dict[str, Any], pipeline) -> None:
+    """Section 1: Signature Bento Grid + Interactive What-If Assistant Panel."""
+    train_df: pd.DataFrame = data["train_df"]
+    comp_df: pd.DataFrame = data["comparison_df"]
+    metadata: dict[str, Any] = data["metadata"]
+
+    work_hourly = (
+        train_df[train_df["workingday"] == 1].groupby("hour")["count"].mean().tolist()
+    )
+    nonwork_hourly = (
+        train_df[train_df["workingday"] == 0].groupby("hour")["count"].mean().tolist()
+    )
+    peak_work_val = max(work_hourly)
+    mean_all = float(train_df["count"].mean())
+    peak_vs_avg = ((peak_work_val - mean_all) / mean_all) * 100.0
+
+    # Primary split RMSLE across models for sparkline 2
+    prim_df = comp_df[comp_df["split"] == "competition_days_1_14_vs_15_19"].copy()
+    time_base_rmsle = float(
+        prim_df.loc[
+            prim_df["model"] == "Baseline (Hour x WorkingDay Mean)", "val_rmsle"
+        ].iloc[0]
+    )
+    win_rmsle = float(metadata["primary_split"]["winner_val_rmsle"])
+    rmsle_cut_pct = ((time_base_rmsle - win_rmsle) / time_base_rmsle) * 100.0
+    spark_models = prim_df.sort_values("val_rmsle", ascending=False)["val_rmsle"].tolist()
+
+    # Weather drop card stats
+    w_means = train_df.groupby("weather")["count"].mean().to_dict()
+    w1_mean = float(w_means.get(1, 205.2))
+    w3_mean = float(w_means.get(3, 118.9))
+    weather_drop_pct = ((w1_mean - w3_mean) / w1_mean) * 100.0
+    temp_bins = pd.qcut(train_df["temp"], q=14, duplicates="drop")
+    temp_spark = (
+        train_df.groupby(temp_bins, observed=False)["count"].mean().dropna().tolist()
+    )
+
+    bars_commute = build_sparkline_bars(work_hourly, "#3b82f6", "#bfdbfe")
+    bars_models = build_sparkline_bars(spark_models, "#22c55e", "#bbf7d0")
+    bars_weather = build_sparkline_bars(temp_spark, "#f59e0b", "#fde68a")
+
+    left_bento, right_assistant = st.columns([2.05, 1.0], gap="medium")
+
+    with left_bento:
+        # Row 1: 3 Sparkline Bento Cards
+        render_html(
             f"""
-            <div class="cs-glass-card">
-              <div class="cs-eyebrow">Dataset & Leakage Rule</div>
-              <p style="font-size:0.85rem;color:#334155;margin-bottom:0.4rem;">
-                <strong>Source:</strong> Capital Bikeshare (Washington, D.C., 2011–2012)<br/>
-                <strong>Train Rows:</strong> {audit['shapes']['train'][0]:,} hours<br/>
-                <strong>Test Rows:</strong> {audit['shapes']['test'][0]:,} hours (hidden labels)
-              </p>
-              <p style="font-size:0.82rem;color:#475569;margin-bottom:0;">
-                <strong>Leakage Guard:</strong> <code>casual</code>, <code>registered</code>, and <code>count</code> are excluded from predictors.
-              </p>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
+            <div class="cs-bento-grid-3">
+              <div class="cs-bento-card">
+                <div class="cs-card-head">
+                  <div class="cs-card-title-wrap">
+                    <span class="cs-soft-icon cs-soft-blue">🚲</span>
+                    <span class="cs-card-title">Commute Peak</span>
+                  </div>
+                  <span class="cs-arrow-btn">↗</span>
+                </div>
+                <div class="cs-card-sub">Working Days · 5 PM Peak</div>
+                <div class="cs-metric-row">
+                  <span class="cs-big-num">{peak_work_val:.0f}/hr</span>
+                  <span class="cs-trend-circle-up" title="+{peak_vs_avg:.0f}% vs overall mean">↗</span>
+                </div>
+                <div class="cs-spark-bars">{bars_commute}</div>
+                <div class="cs-spark-foot"><span>00:00</span><span>+{peak_vs_avg:.0f}% vs mean</span><span>23:00</span></div>
+              </div>
 
-        st.markdown(
+              <div class="cs-bento-card">
+                <div class="cs-card-head">
+                  <div class="cs-card-title-wrap">
+                    <span class="cs-soft-icon cs-soft-green">📊</span>
+                    <span class="cs-card-title">Error Reduction</span>
+                  </div>
+                  <span class="cs-arrow-btn">↗</span>
+                </div>
+                <div class="cs-card-sub">vs. Time-Aware Baseline</div>
+                <div class="cs-metric-row">
+                  <span class="cs-big-num">{rmsle_cut_pct:.1f}%</span>
+                  <span class="cs-trend-circle-up" title="Lower error than baseline">↗</span>
+                </div>
+                <div class="cs-spark-bars">{bars_models}</div>
+                <div class="cs-spark-foot"><span>Base 0.574</span><span>12 runs</span><span>GB 0.306</span></div>
+              </div>
+
+              <div class="cs-bento-card">
+                <div class="cs-card-head">
+                  <div class="cs-card-title-wrap">
+                    <span class="cs-soft-icon cs-soft-amber">🌧</span>
+                    <span class="cs-card-title">Weather Sensitivity</span>
+                  </div>
+                  <span class="cs-arrow-btn">↗</span>
+                </div>
+                <div class="cs-card-sub">Clear vs. Light Rain/Snow</div>
+                <div class="cs-metric-row">
+                  <span class="cs-big-num">{weather_drop_pct:.1f}%</span>
+                  <span class="cs-trend-circle-down" title="Demand drops in precipitation">↘</span>
+                </div>
+                <div class="cs-spark-bars">{bars_weather}</div>
+                <div class="cs-spark-foot"><span>Cold 1°C</span><span>Temp Curve</span><span>Warm 41°C</span></div>
+              </div>
+            </div>
             """
-            <div class="cs-glass-card">
-              <div class="cs-eyebrow">Scope Boundaries</div>
-              <ul style="font-size:0.82rem;color:#334155;padding-left:1.1rem;margin:0;">
-                <li>City-wide hourly total demand only (no station IDs).</li>
-                <li>User-entered what-if conditions (no live weather API).</li>
-                <li>Weather code 4 has only 1 training record; treat cautiously.</li>
-              </ul>
-            </div>
-            """,
-            unsafe_allow_html=True,
         )
 
+        # Row 2: 2 Medium Analytical Bento Cards
+        b_col1, b_col2 = st.columns(2, gap="medium")
 
-def render_command_center(
-    train_df: pd.DataFrame,
-    metadata: dict[str, Any],
-    pipeline,
-) -> None:
-    """Section 1: Project overview, KPIs, hourly trend, and quick forecast preview."""
-    st.markdown("### 1. Command Center")
-    st.caption(
-        "Historical Washington, D.C. bicycle rental overview paired with our saved Gradient Boosting demand engine."
-    )
+        with b_col1:
+            with st.container(border=True):
+                work_8am = float(work_hourly[8])
+                work_5pm = float(work_hourly[17])
+                wknd_1pm = float(nonwork_hourly[13])
+                night_avg = float(
+                    train_df[train_df["hour"].isin([0, 1, 2, 3, 4, 5])]["count"].mean()
+                )
 
-    col_f1, col_f2 = st.columns([2, 1])
-    min_d = train_df["datetime"].min().date()
-    max_d = train_df["datetime"].max().date()
-    with col_f1:
-        date_range = st.date_input(
-            "Filter Historical Date Range",
-            value=(min_d, max_d),
-            min_value=min_d,
-            max_value=max_d,
-            key="cc_dates",
-        )
-    with col_f2:
-        day_filter = st.radio(
-            "Day Type Filter",
-            options=["All Days", "Working Day", "Non-Working Day"],
-            horizontal=True,
-            key="cc_day_type",
-        )
+                render_html(
+                    f"""
+                    <div class="cs-card-head">
+                      <div class="cs-card-title-wrap">
+                        <span class="cs-soft-icon cs-soft-blue">⏱</span>
+                        <span class="cs-card-title">Hourly Demand Rhythm</span>
+                      </div>
+                      <span class="cs-arrow-btn">↗</span>
+                    </div>
+                    <div class="cs-card-sub">Historical City-Wide Averages</div>
+                    <div class="cs-split-stat-head">
+                      <div class="cs-big-num">{mean_all:.1f}<span style="font-size:0.95rem;font-weight:500;color:#64748b;"> /hr</span></div>
+                      <div class="cs-micro-grid">
+                        <div class="cs-micro-item">
+                          <div class="cs-micro-top">{work_8am:.0f} <span class="cs-ring"></span></div>
+                          <div class="cs-micro-lbl">8 AM Work</div>
+                        </div>
+                        <div class="cs-micro-item">
+                          <div class="cs-micro-top">{work_5pm:.0f} <span class="cs-ring cs-ring-blue"></span></div>
+                          <div class="cs-micro-lbl">5 PM Work</div>
+                        </div>
+                        <div class="cs-micro-item">
+                          <div class="cs-micro-top">{wknd_1pm:.0f} <span class="cs-ring cs-ring-amber"></span></div>
+                          <div class="cs-micro-lbl">1 PM Leisure</div>
+                        </div>
+                        <div class="cs-micro-item">
+                          <div class="cs-micro-top">{night_avg:.0f} <span class="cs-ring cs-ring-rose"></span></div>
+                          <div class="cs-micro-lbl">Night 0–5h</div>
+                        </div>
+                      </div>
+                    </div>
+                    """
+                )
 
-    if isinstance(date_range, tuple) and len(date_range) == 2:
-        start_d, end_d = date_range
-    else:
-        start_d, end_d = min_d, max_d
+                day_opt = st.radio(
+                    "Profile",
+                    ["Working Day", "Non-Working Day"],
+                    horizontal=True,
+                    label_visibility="collapsed",
+                    key="cc_bento_day",
+                )
+                series_vals = work_hourly if day_opt == "Working Day" else nonwork_hourly
+                bar_colors = [
+                    "#3b82f6" if v >= max(series_vals) * 0.72 else "#cbd5e1"
+                    for v in series_vals
+                ]
+                fig_hr = go.Figure(
+                    go.Bar(
+                        x=list(range(24)),
+                        y=series_vals,
+                        marker_color=bar_colors,
+                        hovertemplate="Hour %{x}:00<br>Avg: %{y:.1f} rentals<extra></extra>",
+                    )
+                )
+                peak_h = int(np.argmax(series_vals))
+                fig_hr.add_trace(
+                    go.Scatter(
+                        x=[peak_h],
+                        y=[series_vals[peak_h] + 22],
+                        mode="markers",
+                        marker=dict(color="#16a34a", size=9, line=dict(color="#ffffff", width=2)),
+                        showlegend=False,
+                        hoverinfo="skip",
+                    )
+                )
+                fig_hr.update_xaxes(dtick=4, title_text=None)
+                fig_hr.update_yaxes(showticklabels=True, title_text=None)
+                apply_bento_plotly_theme(fig_hr, height=205)
+                fig_hr.update_layout(margin=dict(l=24, r=8, t=8, b=22), showlegend=False)
+                st.plotly_chart(fig_hr, use_container_width=True)
 
-    filtered = train_df[
-        (train_df["datetime"].dt.date >= start_d)
-        & (train_df["datetime"].dt.date <= end_d)
-    ]
-    if day_filter != "All Days":
-        filtered = filtered[filtered["day_type"] == day_filter]
+        with b_col2:
+            with st.container(border=True):
+                win_mae = float(metadata["primary_split"]["winner_val_mae"])
+                win_rmse = float(metadata["primary_split"]["winner_val_rmse"])
+                chrono_rmsle = float(metadata["chronological_split"]["winner_val_rmsle"])
 
-    if filtered.empty:
-        st.warning("No historical hours match the selected filters. Adjust the date range or day type.")
-        return
+                render_html(
+                    f"""
+                    <div class="cs-card-head">
+                      <div class="cs-card-title-wrap">
+                        <span class="cs-soft-icon cs-soft-violet">⚡</span>
+                        <span class="cs-card-title">Model Benchmark</span>
+                      </div>
+                      <span class="cs-arrow-btn">↗</span>
+                    </div>
+                    <div class="cs-card-sub">Log-Target Candidates & Time Baseline</div>
+                    <div class="cs-split-stat-head">
+                      <div class="cs-big-num">{win_rmsle:.3f}<span style="font-size:0.85rem;font-weight:500;color:#64748b;"> RMSLE</span></div>
+                      <div class="cs-micro-grid">
+                        <div class="cs-micro-item">
+                          <div class="cs-micro-top">{win_mae:.1f} <span class="cs-ring"></span></div>
+                          <div class="cs-micro-lbl">Val MAE</div>
+                        </div>
+                        <div class="cs-micro-item">
+                          <div class="cs-micro-top">{win_rmse:.1f} <span class="cs-ring cs-ring-blue"></span></div>
+                          <div class="cs-micro-lbl">Val RMSE</div>
+                        </div>
+                        <div class="cs-micro-item">
+                          <div class="cs-micro-top">{chrono_rmsle:.3f} <span class="cs-ring cs-ring-amber"></span></div>
+                          <div class="cs-micro-lbl">Future Split</div>
+                        </div>
+                        <div class="cs-micro-item">
+                          <div class="cs-micro-top">0 <span class="cs-ring"></span></div>
+                          <div class="cs-micro-lbl">Neg Preds</div>
+                        </div>
+                      </div>
+                    </div>
+                    """
+                )
 
-    hourly_means = filtered.groupby("hour", as_index=False)["count"].mean()
-    peak_row = hourly_means.loc[hourly_means["count"].idxmax()]
+                compact_models = [
+                    "Baseline (Hour x WorkingDay Mean)",
+                    "Ridge Regression (Log Target)",
+                    "Linear Regression (Log Target)",
+                    "Decision Tree (Log Target)",
+                    "Random Forest (Log Target)",
+                    "Gradient Boosting (Log Target)",
+                ]
+                short_names = {
+                    "Baseline (Hour x WorkingDay Mean)": "Time Base",
+                    "Ridge Regression (Log Target)": "Ridge",
+                    "Linear Regression (Log Target)": "Linear",
+                    "Decision Tree (Log Target)": "Tree",
+                    "Random Forest (Log Target)": "RF",
+                    "Gradient Boosting (Log Target)": "GB (Win)",
+                }
+                sub_cmp = prim_df[prim_df["model"].isin(compact_models)].sort_values(
+                    "val_rmsle", ascending=False
+                )
+                labels_x = [short_names[m] for m in sub_cmp["model"]]
+                vals_y = sub_cmp["val_rmsle"].tolist()
+                cols_cmp = [
+                    "#16a34a" if m == "Gradient Boosting (Log Target)" else "#94a3b8"
+                    for m in sub_cmp["model"]
+                ]
+                fig_cmp = go.Figure(
+                    go.Bar(
+                        x=labels_x,
+                        y=vals_y,
+                        marker_color=cols_cmp,
+                        text=[f"{v:.2f}" for v in vals_y],
+                        textposition="outside",
+                        hovertemplate="%{x}<br>Val RMSLE: %{y:.4f}<extra></extra>",
+                    )
+                )
+                fig_cmp.update_yaxes(range=[0, max(vals_y) * 1.24], title_text=None)
+                fig_cmp.update_xaxes(title_text=None)
+                apply_bento_plotly_theme(fig_cmp, height=235)
+                fig_cmp.update_layout(margin=dict(l=24, r=8, t=12, b=24), showlegend=False)
+                st.plotly_chart(fig_cmp, use_container_width=True)
 
-    # Representative next-hour benchmark from current Studio state or default morning rush
-    sample_dt = st.session_state.get("studio_preview_dt", "2012-06-15 08:00:00")
-    sample_input = st.session_state.get(
-        "studio_last_input",
-        {
-            "datetime": "2012-06-15 08:00:00",
-            "season": 2,
-            "holiday": 0,
-            "workingday": 1,
-            "weather": 1,
-            "temp": 24.6,
-            "atemp": 28.03,
-            "humidity": 55.0,
-            "windspeed": 12.0,
-        },
-    )
-    sample_pred = predict_single_hour(pipeline, sample_input)
-    badge_text, badge_cls = demand_regime_badge(sample_pred)
+    with right_assistant:
+        with st.container(border=True):
+            render_html(
+                """
+                <div class="cs-card-head">
+                  <div class="cs-card-title-wrap">
+                    <span class="cs-soft-icon cs-soft-blue">✨</span>
+                    <span class="cs-card-title">Mobility Assistant</span>
+                  </div>
+                  <span class="cs-arrow-btn">↗</span>
+                </div>
+                <div class="cs-card-sub">Live What-If Estimator (Not Live Weather)</div>
+                """
+            )
 
-    k1, k2, k3, k4 = st.columns(4)
-    with k1:
-        kpi_card(
-            "Historical Hours Shown",
-            f"{len(filtered):,}",
-            f"From {start_d} to {end_d}",
-            '<span class="cs-badge">📊 Real Historical Data</span>',
-        )
-    with k2:
-        kpi_card(
-            "Mean / Median Rentals",
-            f"{filtered['count'].mean():.1f} / hr",
-            f"Median: {filtered['count'].median():.0f} | 95th pct: {filtered['count'].quantile(0.95):.0f}",
-            '<span class="cs-badge">🚲 City-Wide Total</span>',
-        )
-    with k3:
-        kpi_card(
-            "Average Peak Hour",
-            f"{int(peak_row['hour']):02d}:00",
-            f"Mean demand: {peak_row['count']:.1f} rentals/hr",
-            '<span class="cs-badge cs-badge-violet">⏱ Rush / Peak</span>',
-        )
-    with k4:
-        kpi_card(
-            "Active What-If Forecast",
-            f"{sample_pred:.0f} / hr",
-            f"Scenario: {sample_dt}",
-            f'<span class="cs-badge {badge_cls}">{badge_text}</span>',
-        )
+            presets = {
+                "Morning Rush": {
+                    "hour": 8,
+                    "workingday": 1,
+                    "weather": 1,
+                    "temp": 24.6,
+                    "humidity": 55,
+                    "date": date(2012, 6, 15),
+                },
+                "Weekend 1 PM": {
+                    "hour": 13,
+                    "workingday": 0,
+                    "weather": 1,
+                    "temp": 27.0,
+                    "humidity": 48,
+                    "date": date(2012, 6, 16),
+                },
+                "Rainy Commute": {
+                    "hour": 17,
+                    "workingday": 1,
+                    "weather": 3,
+                    "temp": 16.0,
+                    "humidity": 88,
+                    "date": date(2012, 10, 15),
+                },
+                "Late Night": {
+                    "hour": 2,
+                    "workingday": 1,
+                    "weather": 1,
+                    "temp": 18.0,
+                    "humidity": 72,
+                    "date": date(2012, 6, 15),
+                },
+            }
 
-    # Interactive hourly trend
-    if day_filter == "All Days":
-        trend = (
-            filtered.groupby(["hour", "day_type"], as_index=False)["count"]
-            .mean()
-            .rename(columns={"count": "avg_count"})
-        )
-        fig = px.line(
-            trend,
-            x="hour",
-            y="avg_count",
-            color="day_type",
-            markers=True,
-            color_discrete_map={
-                "Working Day": "#0284c7",
-                "Non-Working Day": "#7c3aed",
-            },
-            labels={
-                "hour": "Hour of Day (0–23)",
-                "avg_count": "Average Rentals / Hour",
-                "day_type": "Day Type",
-            },
-            title="Hourly Rental Profile (Historical Working vs. Non-Working Pattern)",
-        )
-    else:
-        trend = (
-            filtered.groupby("hour", as_index=False)["count"]
-            .mean()
-            .rename(columns={"count": "avg_count"})
-        )
-        fig = px.area(
-            trend,
-            x="hour",
-            y="avg_count",
-            markers=True,
-            color_discrete_sequence=["#0284c7"],
-            labels={
-                "hour": "Hour of Day (0–23)",
-                "avg_count": "Average Rentals / Hour",
-            },
-            title=f"Hourly Rental Profile — {day_filter}",
-        )
-    fig.update_xaxes(dtick=1)
-    apply_light_plotly_theme(fig, height=400)
-    st.plotly_chart(fig, use_container_width=True)
+            if hasattr(st, "pills"):
+                preset_choice = st.pills(
+                    "Quick Scenario",
+                    options=list(presets.keys()),
+                    default="Morning Rush",
+                    label_visibility="collapsed",
+                    key="cc_preset",
+                )
+            else:
+                preset_choice = st.radio(
+                    "Quick Scenario",
+                    options=list(presets.keys()),
+                    horizontal=True,
+                    label_visibility="collapsed",
+                    key="cc_preset",
+                )
+            chosen = presets[preset_choice or "Morning Rush"]
 
-    st.markdown(
-        """
-        <div class="cs-banner">
-          <strong>Interpretation Note:</strong> Historical metrics above summarize real Capital Bikeshare records (2011–2012).
-          Use <strong>Prediction Studio</strong> to configure custom date, hour, and weather conditions for what-if estimates.
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+            c_q1, c_q2 = st.columns(2)
+            with c_q1:
+                q_hour = st.slider(
+                    "Hour", 0, 23, value=chosen["hour"], key=f"cc_h_{preset_choice}"
+                )
+            with c_q2:
+                q_temp = st.slider(
+                    "Temp (°C)", 2.0, 40.0, value=float(chosen["temp"]), step=0.5, key=f"cc_t_{preset_choice}"
+                )
+
+            c_q3, c_q4 = st.columns(2)
+            with c_q3:
+                q_weather = st.selectbox(
+                    "Weather",
+                    options=[1, 2, 3, 4],
+                    index=chosen["weather"] - 1,
+                    format_func=lambda k: {1: "1 Clear", 2: "2 Mist", 3: "3 Light Rain", 4: "4 Severe"}[k],
+                    key=f"cc_w_{preset_choice}",
+                )
+            with c_q4:
+                q_work = st.selectbox(
+                    "Day Type",
+                    options=[1, 0],
+                    index=0 if chosen["workingday"] == 1 else 1,
+                    format_func=lambda k: "Working Day" if k == 1 else "Weekend / Off",
+                    key=f"cc_wk_{preset_choice}",
+                )
+
+            q_date = chosen["date"]
+            q_dt_str = datetime(
+                q_date.year, q_date.month, q_date.day, q_hour, 0, 0
+            ).strftime("%Y-%m-%d %H:%M:%S")
+            q_row = {
+                "datetime": q_dt_str,
+                "season": infer_season_from_month(q_date.month),
+                "holiday": 0,
+                "workingday": int(q_work),
+                "weather": int(q_weather),
+                "temp": float(q_temp),
+                "atemp": float(q_temp + 1.5),
+                "humidity": float(chosen["humidity"]),
+                "windspeed": 12.0,
+            }
+            st.session_state["studio_preview_dt"] = q_dt_str
+            st.session_state["studio_last_input"] = q_row
+            q_pred = predict_single_hour(pipeline, q_row)
+            q_badge, q_cls = demand_regime_badge(q_pred)
+
+            render_html(
+                f"""
+                <div style="margin-top:0.4rem;">
+                  <div class="cs-chat-bot">
+                    <span class="cs-bot-avatar">🤖</span>
+                    <div class="cs-bot-bubble">
+                      Ready to forecast hourly rentals with our saved <strong>Gradient Boosting</strong> model.
+                    </div>
+                  </div>
+                  <div class="cs-user-row">
+                    <div class="cs-user-bubble">
+                      Estimate <strong>{q_hour:02d}:00</strong> on a <strong>{'Working Day' if q_work == 1 else 'Non-Working Day'}</strong> at <strong>{q_temp:.1f}°C</strong> ({WEATHER_LABELS[q_weather]}).
+                    </div>
+                  </div>
+                  <div class="cs-chat-bot">
+                    <span class="cs-bot-avatar">🚲</span>
+                    <div class="cs-bot-bubble">
+                      <div style="font-size:0.78rem;color:#475569;margin-bottom:0.15rem;">Estimated City-Wide Demand</div>
+                      <div style="font-size:1.55rem;font-weight:800;color:#0f172a;line-height:1.15;">{q_pred:,.0f} <span style="font-size:0.9rem;font-weight:600;">rentals / hr</span></div>
+                      <div style="margin-top:0.45rem;"><span class="cs-badge {q_cls}">{q_badge}</span></div>
+                    </div>
+                  </div>
+                </div>
+                """
+            )
 
 
 def render_demand_explorer(train_df: pd.DataFrame) -> None:
     """Section 2: Interactive exploration of calendar, seasonal, and weather patterns."""
-    st.markdown("### 2. Demand Explorer")
-    st.caption(
-        "Slice historical demand patterns across year, season, weather condition, and day type."
-    )
-
-    c1, c2, c3, c4 = st.columns(4)
-    with c1:
-        year_sel = st.selectbox("Year", ["All Years", "2011", "2012"], key="de_year")
-    with c2:
-        season_opts = list(SEASON_LABELS.values())
-        season_sel = st.multiselect(
-            "Season", options=season_opts, default=season_opts, key="de_season"
-        )
-    with c3:
-        weather_opts = list(WEATHER_LABELS.values())
-        weather_sel = st.multiselect(
-            "Weather Category", options=weather_opts, default=weather_opts, key="de_weather"
-        )
-    with c4:
-        day_sel = st.selectbox(
-            "Day Type", ["All", "Working Day", "Non-Working Day"], key="de_day"
-        )
+    with st.container(border=True):
+        st.markdown("#### Explore Historical Demand Patterns")
+        c1, c2, c3, c4 = st.columns(4)
+        with c1:
+            year_sel = st.selectbox("Year", ["All Years", "2011", "2012"], key="de_year")
+        with c2:
+            season_opts = list(SEASON_LABELS.values())
+            season_sel = st.multiselect(
+                "Season", options=season_opts, default=season_opts, key="de_season"
+            )
+        with c3:
+            weather_opts = list(WEATHER_LABELS.values())
+            weather_sel = st.multiselect(
+                "Weather Category", options=weather_opts, default=weather_opts, key="de_weather"
+            )
+        with c4:
+            day_sel = st.selectbox(
+                "Day Type", ["All", "Working Day", "Non-Working Day"], key="de_day"
+            )
 
     df_ex = train_df.copy()
     if year_sel != "All Years":
@@ -630,225 +1399,225 @@ def render_demand_explorer(train_df: pd.DataFrame) -> None:
         df_ex = df_ex[df_ex["day_type"] == day_sel]
 
     if df_ex.empty:
-        st.warning("No rows match these explorer filters. Please widen your selection.")
+        st.warning("No historical records match these filters.")
         return
 
-    col_left, col_right = st.columns(2)
-
+    col_left, col_right = st.columns(2, gap="medium")
     with col_left:
-        month_names = {
-            1: "Jan", 2: "Feb", 3: "Mar", 4: "Apr", 5: "May", 6: "Jun",
-            7: "Jul", 8: "Aug", 9: "Sep", 10: "Oct", 11: "Nov", 12: "Dec",
-        }
-        monthly = (
-            df_ex.groupby(["month", "year"], as_index=False)["count"]
-            .mean()
-            .assign(
-                Month=lambda d: d["month"].map(month_names),
-                Year=lambda d: d["year"].astype(str),
+        with st.container(border=True):
+            month_names = {
+                1: "Jan", 2: "Feb", 3: "Mar", 4: "Apr", 5: "May", 6: "Jun",
+                7: "Jul", 8: "Aug", 9: "Sep", 10: "Oct", 11: "Nov", 12: "Dec",
+            }
+            monthly = (
+                df_ex.groupby(["month", "year"], as_index=False)["count"]
+                .mean()
+                .assign(
+                    Month=lambda d: d["month"].map(month_names),
+                    Year=lambda d: d["year"].astype(str),
+                )
             )
-        )
-        fig_month = px.bar(
-            monthly,
-            x="Month",
-            y="count",
-            color="Year",
-            barmode="group",
-            color_discrete_map={"2011": "#64748b", "2012": "#0284c7"},
-            category_orders={"Month": list(month_names.values())},
-            labels={"count": "Avg Rentals / Hour"},
-            title="Monthly Average Demand (2011 vs. 2012)",
-        )
-        apply_light_plotly_theme(fig_month, height=370)
-        st.plotly_chart(fig_month, use_container_width=True)
+            fig_month = px.bar(
+                monthly,
+                x="Month",
+                y="count",
+                color="Year",
+                barmode="group",
+                color_discrete_map={"2011": "#94a3b8", "2012": "#4b6fe0"},
+                category_orders={"Month": list(month_names.values())},
+                labels={"count": "Avg Rentals / Hour"},
+                title="Monthly Average Demand (2011 vs. 2012)",
+            )
+            apply_bento_plotly_theme(fig_month, height=340)
+            st.plotly_chart(fig_month, use_container_width=True)
 
     with col_right:
-        w_df = (
-            df_ex.groupby(["weather", "weather_label"], as_index=False)["count"]
-            .agg(mean_count="mean", records="count")
-            .sort_values("weather")
-        )
-        fig_w = px.bar(
-            w_df,
-            x="weather_label",
-            y="mean_count",
-            text=w_df.apply(
-                lambda r: f"{r['mean_count']:.1f} (n={int(r['records'])})", axis=1
-            ),
-            color="weather_label",
-            color_discrete_sequence=["#06b6d4", "#0284c7", "#7c3aed", "#be123c"],
-            labels={"weather_label": "Weather Condition", "mean_count": "Avg Rentals / Hour"},
-            title="Average Demand by Weather Category (with Record Counts)",
-        )
-        fig_w.update_traces(textposition="outside", showlegend=False)
-        fig_w.update_yaxes(range=[0, max(w_df["mean_count"].max() * 1.22, 50)])
-        apply_light_plotly_theme(fig_w, height=370)
-        st.plotly_chart(fig_w, use_container_width=True)
+        with st.container(border=True):
+            w_df = (
+                df_ex.groupby(["weather", "weather_label"], as_index=False)["count"]
+                .agg(mean_count="mean", records="count")
+                .sort_values("weather")
+            )
+            fig_w = px.bar(
+                w_df,
+                x="weather_label",
+                y="mean_count",
+                text=w_df.apply(
+                    lambda r: f"{r['mean_count']:.1f} (n={int(r['records'])})", axis=1
+                ),
+                color="weather_label",
+                color_discrete_sequence=["#4b6fe0", "#6b87ea", "#f59e0b", "#dc2626"],
+                labels={"weather_label": "Weather Condition", "mean_count": "Avg Rentals / Hour"},
+                title="Demand by Weather Code (with Sample Counts)",
+            )
+            fig_w.update_traces(textposition="outside", showlegend=False)
+            fig_w.update_yaxes(range=[0, max(w_df["mean_count"].max() * 1.24, 50)])
+            apply_bento_plotly_theme(fig_w, height=340)
+            st.plotly_chart(fig_w, use_container_width=True)
 
-    # Hour x Weekday Heatmap
-    day_names = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
-    heat = (
-        df_ex.pivot_table(
-            index="weekday", columns="hour", values="count", aggfunc="mean"
+    with st.container(border=True):
+        day_names = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+        heat = (
+            df_ex.pivot_table(
+                index="weekday", columns="hour", values="count", aggfunc="mean"
+            )
+            .reindex(range(7))
+            .reindex(columns=range(24))
         )
-        .reindex(range(7))
-        .reindex(columns=range(24))
-    )
-    heat.index = day_names
-    fig_heat = px.imshow(
-        heat,
-        aspect="auto",
-        color_continuous_scale="Teal",
-        labels={"x": "Hour of Day (0–23)", "y": "Day of Week", "color": "Avg Rentals"},
-        title="Hourly Demand Heatmap (Day of Week vs. Hour)",
-    )
-    fig_heat.update_xaxes(dtick=1)
-    apply_light_plotly_theme(fig_heat, height=360)
-    st.plotly_chart(fig_heat, use_container_width=True)
+        heat.index = day_names
+        fig_heat = px.imshow(
+            heat,
+            aspect="auto",
+            color_continuous_scale="Blues",
+            labels={"x": "Hour of Day (0–23)", "y": "Day of Week", "color": "Avg Rentals"},
+            title="Hourly Demand Heatmap (Day of Week vs. Hour)",
+        )
+        fig_heat.update_xaxes(dtick=1)
+        apply_bento_plotly_theme(fig_heat, height=340)
+        st.plotly_chart(fig_heat, use_container_width=True)
 
-    # Temperature vs Humidity relationship
-    col_b1, col_b2 = st.columns(2)
+    col_b1, col_b2 = st.columns(2, gap="medium")
     with col_b1:
-        sample_scatter = df_ex.sample(min(len(df_ex), 1500), random_state=42)
-        fig_temp = px.scatter(
-            sample_scatter,
-            x="temp",
-            y="count",
-            color="day_type",
-            opacity=0.45,
-            color_discrete_map={
-                "Working Day": "#0284c7",
-                "Non-Working Day": "#7c3aed",
-            },
-            labels={"temp": "Temperature (°C)", "count": "Hourly Rentals"},
-            title="Temperature vs. Hourly Rentals (Sampled Records)",
-        )
-        apply_light_plotly_theme(fig_temp, height=340)
-        st.plotly_chart(fig_temp, use_container_width=True)
+        with st.container(border=True):
+            sample_scatter = df_ex.sample(min(len(df_ex), 1400), random_state=42)
+            fig_temp = px.scatter(
+                sample_scatter,
+                x="temp",
+                y="count",
+                color="day_type",
+                opacity=0.45,
+                color_discrete_map={
+                    "Working Day": "#4b6fe0",
+                    "Non-Working Day": "#16a34a",
+                },
+                labels={"temp": "Temperature (°C)", "count": "Hourly Rentals"},
+                title="Temperature vs. Hourly Rentals",
+            )
+            apply_bento_plotly_theme(fig_temp, height=320)
+            st.plotly_chart(fig_temp, use_container_width=True)
 
     with col_b2:
-        sample_hum = df_ex.sample(min(len(df_ex), 1500), random_state=42)
-        fig_hum = px.scatter(
-            sample_hum,
-            x="humidity",
-            y="count",
-            color="weather_label",
-            opacity=0.45,
-            color_discrete_sequence=["#06b6d4", "#0284c7", "#7c3aed", "#be123c"],
-            labels={"humidity": "Relative Humidity (%)", "count": "Hourly Rentals"},
-            title="Humidity vs. Hourly Rentals (Sampled Records)",
-        )
-        apply_light_plotly_theme(fig_hum, height=340)
-        st.plotly_chart(fig_hum, use_container_width=True)
+        with st.container(border=True):
+            sample_hum = df_ex.sample(min(len(df_ex), 1400), random_state=42)
+            fig_hum = px.scatter(
+                sample_hum,
+                x="humidity",
+                y="count",
+                color="weather_label",
+                opacity=0.45,
+                color_discrete_sequence=["#4b6fe0", "#6b87ea", "#f59e0b", "#dc2626"],
+                labels={"humidity": "Relative Humidity (%)", "count": "Hourly Rentals"},
+                title="Humidity vs. Hourly Rentals",
+            )
+            apply_bento_plotly_theme(fig_hum, height=320)
+            st.plotly_chart(fig_hum, use_container_width=True)
 
 
 def render_prediction_studio(pipeline, train_df: pd.DataFrame) -> None:
-    """Section 3: Interactive what-if prediction studio powered by the saved pipeline."""
-    st.markdown("### 3. Prediction Studio")
-    st.markdown(
+    """Section 3: Full interactive what-if prediction studio powered by the saved model."""
+    render_html(
         """
         <div class="cs-banner">
-          <strong>User-Controlled What-If Estimator:</strong> Forecasts city-wide hourly rentals using our saved
-          <strong>Gradient Boosting (Log Target)</strong> pipeline for the inputs you choose below.
-          This is not a live feed and does not pull live weather forecasts.
+          <strong>User-Controlled What-If Prediction Studio:</strong> Estimates city-wide hourly rentals using our saved
+          <strong>Gradient Boosting (Log Target)</strong> pipeline for the inputs you configure below.
+          Not a live feed and does not pull live weather forecasts.
         </div>
-        """,
-        unsafe_allow_html=True,
+        """
     )
 
-    left_col, right_col = st.columns([1.15, 1.0], gap="large")
+    left_col, right_col = st.columns([1.1, 1.0], gap="medium")
 
     with left_col:
-        st.markdown("#### Scenario Inputs")
-        d_col, h_col = st.columns(2)
-        with d_col:
-            selected_date = st.date_input(
-                "Target Date",
-                value=date(2012, 6, 15),
-                min_value=date(2011, 1, 1),
-                max_value=date(2030, 12, 31),
-                key="ps_date",
-            )
-        with h_col:
-            selected_hour = st.slider(
-                "Hour of Day (0–23)", min_value=0, max_value=23, value=8, key="ps_hour"
-            )
-
-        is_weekend = selected_date.weekday() >= 5
-        w_col1, w_col2, w_col3 = st.columns(3)
-        with w_col1:
-            holiday_flag = st.checkbox("Public Holiday", value=False, key="ps_holiday")
-        with w_col2:
-            auto_workday = 0 if (is_weekend or holiday_flag) else 1
-            workingday_override = st.checkbox(
-                "Working Day",
-                value=bool(auto_workday),
-                help="Unchecked automatically on weekends or holidays; toggle to simulate either case.",
-                key="ps_workingday",
-            )
-        with w_col3:
-            inferred_season = infer_season_from_month(selected_date.month)
-            season_code = st.selectbox(
-                "Season",
-                options=list(SEASON_LABELS.keys()),
-                index=inferred_season - 1,
-                format_func=lambda k: f"{k} — {SEASON_LABELS[k]}",
-                key="ps_season",
-            )
-
-        weather_code = st.selectbox(
-            "Weather Category",
-            options=list(WEATHER_LABELS.keys()),
-            index=0,
-            format_func=lambda k: f"{k} — {WEATHER_LABELS[k]}",
-            key="ps_weather",
-        )
-        if weather_code == 4:
-            st.info(
-                "Caution: Weather category 4 has only 1 historical training record (`n=1`). Treat this estimate cautiously."
-            )
-
-        t_col, a_col = st.columns(2)
-        with t_col:
-            temp_val = st.slider(
-                "Temperature (°C)", min_value=0.0, max_value=42.0, value=24.6, step=0.5, key="ps_temp"
-            )
-        with a_col:
-            sync_atemp = st.checkbox(
-                "Match feels-like temp to actual temp", value=False, key="ps_sync_atemp"
-            )
-            atemp_val = (
-                temp_val
-                if sync_atemp
-                else st.slider(
-                    "Feels-Like Temp (°C)",
-                    min_value=0.0,
-                    max_value=46.0,
-                    value=28.0,
-                    step=0.5,
-                    key="ps_atemp",
+        with st.container(border=True):
+            st.markdown("#### Configure Scenario Inputs")
+            d_col, h_col = st.columns(2)
+            with d_col:
+                selected_date = st.date_input(
+                    "Target Date",
+                    value=date(2012, 6, 15),
+                    min_value=date(2011, 1, 1),
+                    max_value=date(2030, 12, 31),
+                    key="ps_date",
                 )
-            )
+            with h_col:
+                selected_hour = st.slider(
+                    "Hour of Day (0–23)", min_value=0, max_value=23, value=8, key="ps_hour"
+                )
 
-        hum_col, wind_col = st.columns(2)
-        with hum_col:
-            humidity_val = st.slider(
-                "Relative Humidity (%)", min_value=0, max_value=100, value=55, key="ps_humidity"
-            )
-        with wind_col:
-            windspeed_val = st.slider(
-                "Wind Speed (km/h)", min_value=0.0, max_value=57.0, value=12.0, step=0.5, key="ps_wind"
-            )
+            is_weekend = selected_date.weekday() >= 5
+            w_col1, w_col2, w_col3 = st.columns(3)
+            with w_col1:
+                holiday_flag = st.checkbox("Public Holiday", value=False, key="ps_holiday")
+            with w_col2:
+                auto_workday = 0 if (is_weekend or holiday_flag) else 1
+                workingday_override = st.checkbox(
+                    "Working Day",
+                    value=bool(auto_workday),
+                    help="Auto-set from weekday/holiday; toggle to test custom day types.",
+                    key="ps_workingday",
+                )
+            with w_col3:
+                inferred_season = infer_season_from_month(selected_date.month)
+                season_code = st.selectbox(
+                    "Season",
+                    options=list(SEASON_LABELS.keys()),
+                    index=inferred_season - 1,
+                    format_func=lambda k: f"{k} — {SEASON_LABELS[k]}",
+                    key="ps_season",
+                )
 
-        if selected_date.year not in (2011, 2012):
-            st.caption(
-                "Note: Historical training data spans 2011–2012; years beyond 2012 follow the 2012 ridership regime."
+            weather_code = st.selectbox(
+                "Weather Category",
+                options=list(WEATHER_LABELS.keys()),
+                index=0,
+                format_func=lambda k: f"{k} — {WEATHER_LABELS[k]}",
+                key="ps_weather",
             )
+            if weather_code == 4:
+                st.info(
+                    "Caution: Weather category 4 has only 1 training record (`n=1`). Treat this estimate cautiously."
+                )
+
+            t_col, a_col = st.columns(2)
+            with t_col:
+                temp_val = st.slider(
+                    "Temperature (°C)", 0.0, 42.0, 24.6, step=0.5, key="ps_temp"
+                )
+            with a_col:
+                sync_atemp = st.checkbox(
+                    "Match feels-like temp", value=False, key="ps_sync_atemp"
+                )
+                atemp_val = (
+                    temp_val
+                    if sync_atemp
+                    else st.slider(
+                        "Feels-Like Temp (°C)",
+                        0.0,
+                        46.0,
+                        28.0,
+                        step=0.5,
+                        key="ps_atemp",
+                    )
+                )
+
+            hum_col, wind_col = st.columns(2)
+            with hum_col:
+                humidity_val = st.slider(
+                    "Relative Humidity (%)", 0, 100, 55, key="ps_humidity"
+                )
+            with wind_col:
+                windspeed_val = st.slider(
+                    "Wind Speed (km/h)", 0.0, 57.0, 12.0, step=0.5, key="ps_wind"
+                )
+
+            if selected_date.year not in (2011, 2012):
+                st.caption(
+                    "Note: Training data covers 2011–2012; years beyond 2012 follow the 2012 ridership regime."
+                )
 
     dt_str = datetime(
         selected_date.year, selected_date.month, selected_date.day, selected_hour, 0, 0
     ).strftime("%Y-%m-%d %H:%M:%S")
-
     scenario_row = {
         "datetime": dt_str,
         "season": int(season_code),
@@ -865,12 +1634,10 @@ def render_prediction_studio(pipeline, train_df: pd.DataFrame) -> None:
 
     pred_count = predict_single_hour(pipeline, scenario_row)
     badge_text, badge_cls = demand_regime_badge(pred_count)
-
     hist_median = float(train_df["count"].median())
     hist_p95 = float(train_df["count"].quantile(0.95))
     ratio_vs_median = pred_count / hist_median if hist_median > 0 else 1.0
 
-    # Generate full 24-hour curve for the chosen date & weather conditions
     day_rows = []
     for hr in range(24):
         r = dict(scenario_row)
@@ -885,66 +1652,60 @@ def render_prediction_studio(pipeline, train_df: pd.DataFrame) -> None:
     day_peak_val = float(curve_df["predicted_count"].max())
 
     with right_col:
-        st.markdown("#### Forecast Output")
-        st.markdown(
-            f"""
-            <div class="cs-glass-hero" style="margin-bottom:0.9rem;">
-              <div class="cs-eyebrow">Estimated Hourly Demand</div>
-              <div style="font-size:2.65rem;font-weight:800;color:#0f172a;line-height:1.1;">
-                {pred_count:,.0f} <span style="font-size:1.15rem;font-weight:600;color:#334155;">rentals / hour</span>
-              </div>
-              <div style="margin-top:0.65rem;">
-                <span class="cs-badge {badge_cls}">{badge_text}</span>
-                <span class="cs-badge" style="margin-left:0.35rem;">{ratio_vs_median:.2f}× historical median</span>
-              </div>
-              <p style="margin-top:0.85rem;font-size:0.88rem;color:#334155;margin-bottom:0;">
-                <strong>Selected Timestamp:</strong> {dt_str} ({selected_date.strftime('%A')})<br/>
-                <strong>Historical Reference:</strong> Median = {hist_median:.0f}/hr | 95th pct = {hist_p95:.0f}/hr<br/>
-                <strong>Same-Day Predicted Peak:</strong> {day_peak_hr:02d}:00 (~{day_peak_val:,.0f} rentals/hr)
-              </p>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
+        with st.container(border=True):
+            st.markdown("#### Predicted Demand Output")
+            render_html(
+                f"""
+                <div style="background:linear-gradient(135deg var(--in-oklab), #eff6ff, #f5f3ff);border:1px solid #dbeafe;border-radius:16px;padding:1.1rem 1.25rem;margin-bottom:0.85rem;">
+                  <div style="font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#3b5bdb;">Gradient Boosting Estimate</div>
+                  <div style="font-size:2.6rem;font-weight:800;color:#0f172a;line-height:1.1;margin:0.25rem 0;">
+                    {pred_count:,.0f} <span style="font-size:1.1rem;font-weight:600;color:#475569;">rentals / hour</span>
+                  </div>
+                  <div style="margin:0.55rem 0;">
+                    <span class="cs-badge {badge_cls}">{badge_text}</span>
+                    <span class="cs-badge" style="margin-left:0.35rem;">{ratio_vs_median:.2f}× median</span>
+                  </div>
+                  <div style="font-size:0.84rem;color:#334155;margin-top:0.55rem;">
+                    <strong>Timestamp:</strong> {dt_str} ({selected_date.strftime('%A')})<br/>
+                    <strong>Same-Day Peak:</strong> {day_peak_hr:02d}:00 (~{day_peak_val:,.0f}/hr) | <strong>Hist. 95th pct:</strong> {hist_p95:.0f}/hr
+                  </div>
+                </div>
+                """
+            )
 
-        fig_24 = go.Figure()
-        fig_24.add_trace(
-            go.Scatter(
-                x=curve_df["hour"],
-                y=curve_df["predicted_count"],
-                mode="lines+markers",
-                name="24h What-If Curve",
-                line=dict(color="#0284c7", width=3),
-                fill="tozeroy",
-                fillcolor="rgba(6, 182, 212, 0.14)",
+            fig_24 = go.Figure()
+            fig_24.add_trace(
+                go.Scatter(
+                    x=curve_df["hour"],
+                    y=curve_df["predicted_count"],
+                    mode="lines+markers",
+                    name="24h What-If Curve",
+                    line=dict(color="#4b6fe0", width=3),
+                    fill="tozeroy",
+                    fillcolor="rgba(75, 111, 224, 0.14)",
+                )
             )
-        )
-        fig_24.add_trace(
-            go.Scatter(
-                x=[selected_hour],
-                y=[pred_count],
-                mode="markers",
-                name=f"Selected ({selected_hour:02d}:00)",
-                marker=dict(color="#7c3aed", size=13, line=dict(color="#ffffff", width=2)),
+            fig_24.add_trace(
+                go.Scatter(
+                    x=[selected_hour],
+                    y=[pred_count],
+                    mode="markers",
+                    name=f"Selected ({selected_hour:02d}:00)",
+                    marker=dict(color="#16a34a", size=12, line=dict(color="#ffffff", width=2)),
+                )
             )
-        )
-        fig_24.update_layout(
-            title=f"24-Hour Forecast Curve for {selected_date} (Fixed Entered Weather)",
-            xaxis_title="Hour of Day (0–23)",
-            yaxis_title="Predicted Rentals / Hour",
-        )
-        fig_24.update_xaxes(dtick=2)
-        apply_light_plotly_theme(fig_24, height=340)
-        st.plotly_chart(fig_24, use_container_width=True)
+            fig_24.update_layout(
+                title=f"24-Hour Curve for {selected_date} (Fixed Weather)",
+                xaxis_title="Hour of Day (0–23)",
+                yaxis_title="Predicted Rentals",
+            )
+            fig_24.update_xaxes(dtick=2)
+            apply_bento_plotly_theme(fig_24, height=305)
+            st.plotly_chart(fig_24, use_container_width=True)
 
 
 def render_model_intelligence(data: dict[str, Any]) -> None:
     """Section 4: Model comparison, validation splits, residuals, and feature importance."""
-    st.markdown("### 4. Model Intelligence")
-    st.caption(
-        "Evidence from our controlled baseline and five-model evaluation across primary and forward-in-time validation."
-    )
-
     comp_df: pd.DataFrame = data["comparison_df"]
     ablation_df: pd.DataFrame = data["ablation_df"]
     val_preds_df: pd.DataFrame = data["val_preds_df"]
@@ -953,36 +1714,33 @@ def render_model_intelligence(data: dict[str, Any]) -> None:
     metadata: dict[str, Any] = data["metadata"]
     winner_name = metadata["winner_model"]
 
-    st.markdown(
-        f"""
-        <div class="cs-glass-card">
-          <div class="cs-eyebrow">Model Selection Decision</div>
-          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.6rem;margin-bottom:0.4rem;">
-            <span style="font-size:1.25rem;font-weight:800;color:#0f172a;">{winner_name}</span>
-            <span class="cs-badge cs-badge-emerald">✓ Chosen Deployment Model</span>
-          </div>
-          <p style="font-size:0.9rem;color:#334155;margin-bottom:0;">
-            Outperformed all baselines and candidate models on every primary metric
-            (<strong>RMSLE {metadata['primary_split']['winner_val_rmsle']:.4f}</strong>,
-            <strong>MAE {metadata['primary_split']['winner_val_mae']:.2f}</strong>,
-            <strong>RMSE {metadata['primary_split']['winner_val_rmse']:.2f}</strong>)
-            and remained #1 in strict chronological forward validation
-            (<strong>RMSLE {metadata['chronological_split']['winner_val_rmsle']:.4f}</strong>).
-          </p>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+    with st.container(border=True):
+        render_html(
+            f"""
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;">
+              <div>
+                <div style="font-size:0.76rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#3b5bdb;">Selected Model</div>
+                <div style="font-size:1.3rem;font-weight:800;color:#0f172a;">{winner_name}</div>
+                <div style="font-size:0.88rem;color:#475569;">
+                  #1 on Days 15–19 split (RMSLE <strong>{metadata['primary_split']['winner_val_rmsle']:.4f}</strong>, MAE <strong>{metadata['primary_split']['winner_val_mae']:.2f}</strong>) &amp;
+                  Chronological forward split (RMSLE <strong>{metadata['chronological_split']['winner_val_rmsle']:.4f}</strong>).
+                </div>
+              </div>
+              <span class="cs-badge cs-badge-emerald">✓ Active Deployment Model</span>
+            </div>
+            """
+        )
 
-    split_choice = st.radio(
-        "Validation Experiment Split",
-        options=[
-            "Primary Competition Split (Days 1–14 Train / Days 15–19 Val)",
-            "Chronological Robustness Check (Before vs. From 2012-07-01)",
-        ],
-        horizontal=True,
-        key="mi_split",
-    )
+        split_choice = st.radio(
+            "Validation Experiment Split",
+            options=[
+                "Primary Competition Split (Days 1–14 Train / Days 15–19 Val)",
+                "Chronological Robustness Check (Before vs. From 2012-07-01)",
+            ],
+            horizontal=True,
+            key="mi_split",
+        )
+
     split_key = (
         "competition_days_1_14_vs_15_19"
         if "Primary" in split_choice
@@ -995,153 +1753,159 @@ def render_model_intelligence(data: dict[str, Any]) -> None:
         np.where(split_df["family"] == "Baseline", "Baseline", "Candidate"),
     )
 
-    c_chart1, c_chart2 = st.columns(2)
+    c_chart1, c_chart2 = st.columns(2, gap="medium")
     with c_chart1:
-        fig_rmsle = px.bar(
-            split_df,
-            x="val_rmsle",
-            y="model",
-            color="status",
-            orientation="h",
-            text=split_df["val_rmsle"].map(lambda v: f"{v:.4f}"),
-            color_discrete_map={
-                "★ Chosen Model": "#059669",
-                "Candidate": "#0284c7",
-                "Baseline": "#64748b",
-            },
-            labels={"val_rmsle": "Validation RMSLE (Lower is Better)", "model": ""},
-            title="Validation RMSLE Across All Evaluated Models",
-        )
-        fig_rmsle.update_traces(textposition="outside")
-        fig_rmsle.update_yaxes(autorange="reversed")
-        fig_rmsle.update_xaxes(range=[0, split_df["val_rmsle"].max() * 1.18])
-        apply_light_plotly_theme(fig_rmsle, height=440)
-        st.plotly_chart(fig_rmsle, use_container_width=True)
+        with st.container(border=True):
+            fig_rmsle = px.bar(
+                split_df,
+                x="val_rmsle",
+                y="model",
+                color="status",
+                orientation="h",
+                text=split_df["val_rmsle"].map(lambda v: f"{v:.4f}"),
+                color_discrete_map={
+                    "★ Chosen Model": "#16a34a",
+                    "Candidate": "#4b6fe0",
+                    "Baseline": "#94a3b8",
+                },
+                labels={"val_rmsle": "Validation RMSLE (Lower is Better)", "model": ""},
+                title="Validation RMSLE Comparison",
+            )
+            fig_rmsle.update_traces(textposition="outside")
+            fig_rmsle.update_yaxes(autorange="reversed")
+            fig_rmsle.update_xaxes(range=[0, split_df["val_rmsle"].max() * 1.18])
+            apply_bento_plotly_theme(fig_rmsle, height=400)
+            st.plotly_chart(fig_rmsle, use_container_width=True)
 
     with c_chart2:
-        fig_mae = px.bar(
-            split_df,
-            x="val_mae",
-            y="model",
-            color="status",
-            orientation="h",
-            text=split_df["val_mae"].map(lambda v: f"{v:.1f}"),
-            color_discrete_map={
-                "★ Chosen Model": "#059669",
-                "Candidate": "#7c3aed",
-                "Baseline": "#64748b",
-            },
-            labels={"val_mae": "Validation MAE (Rentals / Hour, Lower is Better)", "model": ""},
-            title="Validation MAE Across All Evaluated Models",
-        )
-        fig_mae.update_traces(textposition="outside")
-        fig_mae.update_yaxes(autorange="reversed")
-        fig_mae.update_xaxes(range=[0, split_df["val_mae"].max() * 1.18])
-        apply_light_plotly_theme(fig_mae, height=440)
-        st.plotly_chart(fig_mae, use_container_width=True)
-
-    st.markdown("#### Full Validation Scoreboard")
-    display_cols = [
-        "status",
-        "model",
-        "target_mode",
-        "train_rmsle",
-        "val_rmsle",
-        "val_mae",
-        "val_rmse",
-        "raw_negative_preds",
-    ]
-    st.dataframe(
-        split_df[display_cols].rename(
-            columns={
-                "status": "Status",
-                "model": "Model",
-                "target_mode": "Target Scale",
-                "train_rmsle": "Train RMSLE",
-                "val_rmsle": "Val RMSLE",
-                "val_mae": "Val MAE",
-                "val_rmse": "Val RMSE",
-                "raw_negative_preds": "Raw Negatives",
-            }
-        ),
-        use_container_width=True,
-        hide_index=True,
-    )
-
-    # Diagnostic visuals for winner
-    d1, d2 = st.columns(2)
-    with d1:
-        max_axis = float(max(val_preds_df["count"].max(), val_preds_df["predicted"].max()) * 1.04)
-        fig_pva = px.scatter(
-            val_preds_df,
-            x="count",
-            y="predicted",
-            opacity=0.35,
-            color_discrete_sequence=["#0284c7"],
-            labels={"count": "Actual Rentals", "predicted": "Predicted Rentals"},
-            title=f"Predicted vs. Actual on Days 15–19 ({winner_name})",
-        )
-        fig_pva.add_trace(
-            go.Scatter(
-                x=[0, max_axis],
-                y=[0, max_axis],
-                mode="lines",
-                name="Perfect Match (y = x)",
-                line=dict(color="#dc2626", dash="dash", width=2),
+        with st.container(border=True):
+            fig_mae = px.bar(
+                split_df,
+                x="val_mae",
+                y="model",
+                color="status",
+                orientation="h",
+                text=split_df["val_mae"].map(lambda v: f"{v:.1f}"),
+                color_discrete_map={
+                    "★ Chosen Model": "#16a34a",
+                    "Candidate": "#6b87ea",
+                    "Baseline": "#94a3b8",
+                },
+                labels={"val_mae": "Validation MAE (Bikes / Hour)", "model": ""},
+                title="Validation MAE Comparison",
             )
+            fig_mae.update_traces(textposition="outside")
+            fig_mae.update_yaxes(autorange="reversed")
+            fig_mae.update_xaxes(range=[0, split_df["val_mae"].max() * 1.18])
+            apply_bento_plotly_theme(fig_mae, height=400)
+            st.plotly_chart(fig_mae, use_container_width=True)
+
+    with st.container(border=True):
+        st.markdown("#### Full Validation Scoreboard")
+        display_cols = [
+            "status",
+            "model",
+            "target_mode",
+            "train_rmsle",
+            "val_rmsle",
+            "val_mae",
+            "val_rmse",
+            "raw_negative_preds",
+        ]
+        st.dataframe(
+            split_df[display_cols].rename(
+                columns={
+                    "status": "Status",
+                    "model": "Model",
+                    "target_mode": "Target Scale",
+                    "train_rmsle": "Train RMSLE",
+                    "val_rmsle": "Val RMSLE",
+                    "val_mae": "Val MAE",
+                    "val_rmse": "Val RMSE",
+                    "raw_negative_preds": "Raw Negatives",
+                }
+            ),
+            use_container_width=True,
+            hide_index=True,
         )
-        apply_light_plotly_theme(fig_pva, height=370)
-        st.plotly_chart(fig_pva, use_container_width=True)
+
+    d1, d2 = st.columns(2, gap="medium")
+    with d1:
+        with st.container(border=True):
+            max_axis = float(max(val_preds_df["count"].max(), val_preds_df["predicted"].max()) * 1.04)
+            fig_pva = px.scatter(
+                val_preds_df,
+                x="count",
+                y="predicted",
+                opacity=0.35,
+                color_discrete_sequence=["#4b6fe0"],
+                labels={"count": "Actual Rentals", "predicted": "Predicted Rentals"},
+                title=f"Predicted vs. Actual ({winner_name})",
+            )
+            fig_pva.add_trace(
+                go.Scatter(
+                    x=[0, max_axis],
+                    y=[0, max_axis],
+                    mode="lines",
+                    name="Perfect (y = x)",
+                    line=dict(color="#dc2626", dash="dash", width=2),
+                )
+            )
+            apply_bento_plotly_theme(fig_pva, height=340)
+            st.plotly_chart(fig_pva, use_container_width=True)
 
     with d2:
-        fig_res = px.histogram(
-            val_preds_df,
-            x="residual",
-            nbins=50,
-            color_discrete_sequence=["#7c3aed"],
-            labels={"residual": "Residual (Actual - Predicted)"},
-            title="Validation Residual Distribution (Centered Near Zero)",
-        )
-        fig_res.add_vline(x=0, line_dash="dash", line_color="#dc2626")
-        apply_light_plotly_theme(fig_res, height=370)
-        st.plotly_chart(fig_res, use_container_width=True)
+        with st.container(border=True):
+            fig_res = px.histogram(
+                val_preds_df,
+                x="residual",
+                nbins=50,
+                color_discrete_sequence=["#6b87ea"],
+                labels={"residual": "Residual (Actual - Predicted)"},
+                title="Validation Residuals Distribution",
+            )
+            fig_res.add_vline(x=0, line_dash="dash", line_color="#dc2626")
+            apply_bento_plotly_theme(fig_res, height=340)
+            st.plotly_chart(fig_res, use_container_width=True)
 
-    d3, d4 = st.columns(2)
+    d3, d4 = st.columns(2, gap="medium")
     with d3:
-        seg_view = segment_df[
-            segment_df["segment_group"].isin(["demand_regime", "weather"])
-        ].copy()
-        fig_seg = px.bar(
-            seg_view,
-            x="rmsle",
-            y="segment",
-            orientation="h",
-            color="segment_group",
-            text=seg_view.apply(lambda r: f"{r['rmsle']:.3f} (n={int(r['n_rows'])})", axis=1),
-            color_discrete_map={"demand_regime": "#0284c7", "weather": "#7c3aed"},
-            labels={"rmsle": "Validation RMSLE", "segment": "", "segment_group": "Group"},
-            title="Segment Error Breakdown (Commute Peak vs. Weather)",
-        )
-        fig_seg.update_traces(textposition="outside")
-        fig_seg.update_yaxes(autorange="reversed")
-        fig_seg.update_xaxes(range=[0, seg_view["rmsle"].max() * 1.28])
-        apply_light_plotly_theme(fig_seg, height=370)
-        st.plotly_chart(fig_seg, use_container_width=True)
+        with st.container(border=True):
+            seg_view = segment_df[
+                segment_df["segment_group"].isin(["demand_regime", "weather"])
+            ].copy()
+            fig_seg = px.bar(
+                seg_view,
+                x="rmsle",
+                y="segment",
+                orientation="h",
+                color="segment_group",
+                text=seg_view.apply(lambda r: f"{r['rmsle']:.3f} (n={int(r['n_rows'])})", axis=1),
+                color_discrete_map={"demand_regime": "#4b6fe0", "weather": "#f59e0b"},
+                labels={"rmsle": "Validation RMSLE", "segment": "", "segment_group": "Segment"},
+                title="Segment Error Breakdown",
+            )
+            fig_seg.update_traces(textposition="outside")
+            fig_seg.update_yaxes(autorange="reversed")
+            fig_seg.update_xaxes(range=[0, seg_view["rmsle"].max() * 1.28])
+            apply_bento_plotly_theme(fig_seg, height=340)
+            st.plotly_chart(fig_seg, use_container_width=True)
 
     with d4:
-        fig_imp = px.bar(
-            importance_df,
-            x="importance_mean",
-            y="feature",
-            error_x="importance_std",
-            orientation="h",
-            color_discrete_sequence=["#06b6d4"],
-            labels={"importance_mean": "RMSLE Impact When Permuted", "feature": "Input Column"},
-            title="Input Feature Importance (Permutation on Validation)",
-        )
-        fig_imp.update_yaxes(autorange="reversed")
-        apply_light_plotly_theme(fig_imp, height=370)
-        st.plotly_chart(fig_imp, use_container_width=True)
+        with st.container(border=True):
+            fig_imp = px.bar(
+                importance_df,
+                x="importance_mean",
+                y="feature",
+                error_x="importance_std",
+                orientation="h",
+                color_discrete_sequence=["#16a34a"],
+                labels={"importance_mean": "RMSLE Impact When Permuted", "feature": "Input Column"},
+                title="Permutation Feature Importance",
+            )
+            fig_imp.update_yaxes(autorange="reversed")
+            apply_bento_plotly_theme(fig_imp, height=340)
+            st.plotly_chart(fig_imp, use_container_width=True)
 
     with st.expander("View Correlated Input Check (`temp` vs. `atemp` Ablation)"):
         st.caption(
@@ -1151,37 +1915,24 @@ def render_model_intelligence(data: dict[str, Any]) -> None:
 
 
 def main() -> None:
-    inject_white_glass_css()
+    inject_bento_glass_css()
     data = load_dashboard_data()
     pipeline = load_saved_pipeline()
 
     render_sidebar(data["metadata"], data["audit"])
-
-    st.markdown(
-        """
-        <div class="cs-glass-hero">
-          <div class="cs-eyebrow">CycleSense · Urban Mobility Intelligence</div>
-          <h1 class="cs-hero-title">Hourly Bicycle-Sharing Demand Forecasting</h1>
-          <p class="cs-hero-subtitle">
-            Historical pattern explorer and interactive what-if rental estimator built on Capital Bikeshare data (Washington, D.C., 2011–2012),
-            powered by our validated <strong>Gradient Boosting (Log Target)</strong> pipeline.
-          </p>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+    render_hero_and_strip(data)
 
     tab_cc, tab_de, tab_ps, tab_mi = st.tabs(
         [
-            "1. Command Center",
-            "2. Demand Explorer",
-            "3. Prediction Studio",
-            "4. Model Intelligence",
+            "Command Center",
+            "Demand Explorer",
+            "Prediction Studio",
+            "Model Intelligence",
         ]
     )
 
     with tab_cc:
-        render_command_center(data["train_df"], data["metadata"], pipeline)
+        render_command_center(data, pipeline)
     with tab_de:
         render_demand_explorer(data["train_df"])
     with tab_ps:
