@@ -1,0 +1,11 @@
+feature_set,family,val_rmsle,val_mae,val_rmse
+With temp + atemp,Linear Regression,0.8155,90.74,141.8
+With temp + atemp,Ridge Regression,0.8137,90.51,141.4
+With temp + atemp,Decision Tree,0.4076,38.37,64.98
+With temp + atemp,Random Forest,0.3235,29.71,50.85
+With temp + atemp,Gradient Boosting,0.306,28.15,46.32
+Without atemp,Linear Regression,0.8106,90.2,140.85
+Without atemp,Ridge Regression,0.8105,90.14,140.78
+Without atemp,Decision Tree,0.4119,37.69,63.85
+Without atemp,Random Forest,0.3213,29.19,50.4
+Without atemp,Gradient Boosting,0.3073,27.62,45.53

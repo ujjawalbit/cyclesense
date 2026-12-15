@@ -1,0 +1,25 @@
+split,model,family,target_mode,train_rmsle,val_rmsle,val_mae,val_rmse,raw_negative_preds
+competition_days_1_14_vs_15_19,Gradient Boosting (Log Target),Gradient Boosting,log1p,0.2215,0.306,28.15,46.32,0
+competition_days_1_14_vs_15_19,Random Forest (Log Target),Random Forest,log1p,0.1554,0.3235,29.71,50.85,0
+competition_days_1_14_vs_15_19,Random Forest (Raw Target),Random Forest,raw,0.1911,0.338,29.13,50.92,0
+competition_days_1_14_vs_15_19,Decision Tree (Raw Target),Decision Tree,raw,0.2618,0.4049,35.82,63.73,0
+competition_days_1_14_vs_15_19,Decision Tree (Log Target),Decision Tree,log1p,0.2637,0.4076,38.37,64.98,0
+competition_days_1_14_vs_15_19,Gradient Boosting (Raw Target),Gradient Boosting,raw,0.4104,0.4868,28.35,46.64,66
+competition_days_1_14_vs_15_19,Baseline (Hour x WorkingDay Mean),Baseline,raw,0.6369,0.5738,70.84,106.98,0
+competition_days_1_14_vs_15_19,Ridge Regression (Log Target),Ridge Regression,log1p,0.8121,0.8137,90.51,141.4,0
+competition_days_1_14_vs_15_19,Linear Regression (Log Target),Linear Regression,log1p,0.8121,0.8155,90.74,141.8,0
+competition_days_1_14_vs_15_19,Ridge Regression (Raw Target),Ridge Regression,raw,1.124,1.1197,90.13,127.74,181
+competition_days_1_14_vs_15_19,Linear Regression (Raw Target),Linear Regression,raw,1.1251,1.1239,90.31,128.01,183
+competition_days_1_14_vs_15_19,Baseline (Global Mean),Baseline,raw,1.5797,1.5237,142.9,183.59,0
+chronological_before_vs_after_2012_07_01,Gradient Boosting (Log Target),Gradient Boosting,log1p,0.2268,0.3275,47.15,73.32,0
+chronological_before_vs_after_2012_07_01,Random Forest (Raw Target),Random Forest,raw,0.1934,0.347,53.55,82.75,0
+chronological_before_vs_after_2012_07_01,Random Forest (Log Target),Random Forest,log1p,0.1589,0.3945,61.36,94.3,0
+chronological_before_vs_after_2012_07_01,Gradient Boosting (Raw Target),Gradient Boosting,raw,0.4318,0.4052,47.92,71.54,14
+chronological_before_vs_after_2012_07_01,Decision Tree (Raw Target),Decision Tree,raw,0.2809,0.4197,58.82,92.19,0
+chronological_before_vs_after_2012_07_01,Decision Tree (Log Target),Decision Tree,log1p,0.2718,0.4734,65.65,104.59,0
+chronological_before_vs_after_2012_07_01,Baseline (Hour x WorkingDay Mean),Baseline,raw,0.6291,0.5304,102.17,144.43,0
+chronological_before_vs_after_2012_07_01,Ridge Regression (Log Target),Ridge Regression,log1p,0.8118,0.8299,134.58,197.37,0
+chronological_before_vs_after_2012_07_01,Linear Regression (Log Target),Linear Regression,log1p,0.8117,0.8318,135.24,198.15,0
+chronological_before_vs_after_2012_07_01,Linear Regression (Raw Target),Linear Regression,raw,1.1235,1.1469,126.45,164.76,0
+chronological_before_vs_after_2012_07_01,Ridge Regression (Raw Target),Ridge Regression,raw,1.122,1.1469,126.38,164.73,0
+chronological_before_vs_after_2012_07_01,Baseline (Global Mean),Baseline,raw,1.5671,1.3598,178.28,235.98,0

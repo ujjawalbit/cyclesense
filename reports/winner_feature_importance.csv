@@ -1,0 +1,10 @@
+feature,importance_mean,importance_std
+datetime,1.52258,0.0136
+workingday,0.2097,0.00422
+humidity,0.03454,0.00324
+weather,0.0342,0.00306
+atemp,0.02924,0.00169
+temp,0.02074,0.00105
+windspeed,0.00393,0.00155
+season,0.00055,0.00091
+holiday,-0.00027,0.00013

@@ -1,0 +1,71 @@
+{
+  "winner_model": "Gradient Boosting (Log Target)",
+  "winner_family": "Gradient Boosting",
+  "winner_target_mode": "log1p",
+  "raw_input_columns": [
+    "datetime",
+    "season",
+    "holiday",
+    "workingday",
+    "weather",
+    "temp",
+    "atemp",
+    "humidity",
+    "windspeed"
+  ],
+  "engineered_feature_columns": [
+    "season",
+    "holiday",
+    "workingday",
+    "weather",
+    "temp",
+    "atemp",
+    "humidity",
+    "windspeed",
+    "hour",
+    "weekday",
+    "month",
+    "year",
+    "is_weekend",
+    "hour_sin",
+    "hour_cos",
+    "weekday_sin",
+    "weekday_cos",
+    "month_sin",
+    "month_cos"
+  ],
+  "primary_split": {
+    "name": "competition_days_1_14_vs_15_19",
+    "train_rows": 8026,
+    "val_rows": 2860,
+    "winner_val_rmsle": 0.306,
+    "winner_val_mae": 28.15,
+    "winner_val_rmse": 46.32
+  },
+  "chronological_split": {
+    "name": "before_vs_after_2012_07_01",
+    "train_rows": 8151,
+    "val_rows": 2735,
+    "winner_val_rmsle": 0.3275,
+    "winner_val_mae": 47.15,
+    "winner_val_rmse": 73.32
+  },
+  "final_training_rows": 10886,
+  "test_prediction_rows": 6493,
+  "test_prediction_summary": {
+    "min": 0.89,
+    "median": 145.27,
+    "mean": 185.37,
+    "max": 921.32
+  },
+  "artifacts": {
+    "model_joblib": "/content/models/cyclesense_pipeline.joblib",
+    "submission_csv": "/content/reports/submission.csv",
+    "model_comparison_csv": "/content/reports/model_comparison.csv",
+    "diagnostic_charts": [
+      "/content/reports/figures/06_model_comparison.png",
+      "/content/reports/figures/07_predicted_vs_actual_and_residuals.png",
+      "/content/reports/figures/08_segment_errors_and_feature_importance.png"
+    ]
+  }
+}

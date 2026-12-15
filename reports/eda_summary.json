@@ -1,0 +1,81 @@
+{
+  "target_distribution": {
+    "count_rows": 10886,
+    "mean": 191.57,
+    "median": 145.0,
+    "std": 181.14,
+    "min": 1,
+    "max": 977,
+    "p25": 42.0,
+    "p75": 284.0,
+    "p95": 563.75,
+    "skewness_raw": 1.242,
+    "skewness_log1p": -0.851
+  },
+  "working_vs_non_working_peaks": {
+    "working_day_8am_avg": 479.95,
+    "working_day_5pm_avg": 529.21,
+    "working_day_6pm_avg": 495.49,
+    "non_working_day_1pm_avg": 387.82
+  },
+  "monthly_average_count": {
+    "1": 90.37,
+    "2": 110.0,
+    "3": 148.17,
+    "4": 184.16,
+    "5": 219.46,
+    "6": 242.03,
+    "7": 235.33,
+    "8": 234.12,
+    "9": 233.81,
+    "10": 227.7,
+    "11": 193.68,
+    "12": 175.61
+  },
+  "yearly_average_count": {
+    "2011": 144.22,
+    "2012": 238.56
+  },
+  "seasonal_average_count": {
+    "Spring": 116.34,
+    "Summer": 215.25,
+    "Fall": 234.42,
+    "Winter": 198.99
+  },
+  "pearson_correlations_with_count": {
+    "temp": 0.3945,
+    "atemp": 0.3898,
+    "humidity": -0.3174,
+    "windspeed": 0.1014
+  },
+  "temp_atemp_correlation": 0.9849,
+  "weather_category_stats": {
+    "1": {
+      "label": "Clear / Few Clouds",
+      "records": 7192,
+      "mean_count": 205.24
+    },
+    "2": {
+      "label": "Mist / Cloudy",
+      "records": 2834,
+      "mean_count": 178.96
+    },
+    "3": {
+      "label": "Light Snow / Light Rain",
+      "records": 859,
+      "mean_count": 118.85
+    },
+    "4": {
+      "label": "Heavy Rain / Snow / Fog",
+      "records": 1,
+      "mean_count": 164.0
+    }
+  },
+  "generated_charts": [
+    "/content/reports/figures/01_target_distribution.png",
+    "/content/reports/figures/02_hourly_working_vs_nonworking.png",
+    "/content/reports/figures/03_monthly_seasonal_demand.png",
+    "/content/reports/figures/04_weather_correlations_and_categories.png",
+    "/content/reports/figures/05_hour_weekday_heatmap.png"
+  ]
+}

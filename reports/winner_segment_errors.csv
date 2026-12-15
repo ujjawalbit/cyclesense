@@ -1,0 +1,13 @@
+segment_group,segment,n_rows,mean_actual,mean_predicted,rmsle,mae,rmse
+workingday,Non-Working Day,960,192.53,181.83,0.3433,31.69,52.33
+workingday,Working Day,1900,198.82,190.87,0.2854,26.37,42.96
+demand_regime,"Commute Peak (Work 7-9, 17-19)",477,408.86,391.95,0.2057,49.73,68.48
+demand_regime,Midday / Evening,1677,208.21,198.77,0.2848,31.31,47.77
+demand_regime,Overnight Low (0-5),706,26.07,23.96,0.3977,6.07,10.05
+weather,Weather 1,1812,213.99,205.02,0.2619,26.95,43.97
+weather,Weather 2,840,176.12,168.14,0.3174,26.23,44.47
+weather,Weather 3,208,129.3,117.69,0.5321,46.38,68.3
+season,Season 1,701,132.81,114.67,0.3439,25.54,44.66
+season,Season 2,720,222.59,211.86,0.3503,33.59,52.76
+season,Season 3,720,236.48,228.42,0.251,28.41,47.15
+season,Season 4,719,193.27,194.48,0.2669,24.99,39.68
