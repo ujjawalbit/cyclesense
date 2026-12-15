@@ -95,26 +95,26 @@ def inject_bento_glass_css() -> None:
         /* Hero Gradient Banner + 3D Glass Capsule Backdrop */
         .cs-hero-shell {
           position: relative;
-          border-radius: 26px;
-          padding: 1.35rem 1.75rem 3.85rem 1.75rem;
+          border-radius: 28px;
+          padding: 1.4rem 1.85rem 5.4rem 1.85rem;
           color: #ffffff;
           overflow: clip;
           background:
-            radial-gradient(circle at 58% 36%, rgba(255, 255, 255, 0.34), transparent 34%),
-            radial-gradient(circle at 82% 22%, rgba(199, 210, 254, 0.45), transparent 38%),
-            linear-gradient(125deg var(--in-oklab), #4668d8 0%, #6480e6 46%, #88a0f4 76%, #5371dc 100%);
-          box-shadow: 0 18px 42px rgba(59, 91, 219, 0.18);
-          border: 1px solid rgba(255, 255, 255, 0.35);
+            radial-gradient(circle at 63% 34%, rgba(255, 255, 255, 0.36), transparent 34%),
+            radial-gradient(circle at 86% 20%, rgba(199, 210, 254, 0.42), transparent 40%),
+            linear-gradient(125deg var(--in-oklab), #3f60d6 0%, #5c7be8 44%, #7e98f4 74%, #4b6bde 100%);
+          box-shadow: 0 20px 46px rgba(59, 91, 219, 0.22);
+          border: 1px solid rgba(255, 255, 255, 0.38);
         }
 
         .cs-hero-art {
           position: absolute;
-          inset-inline-end: 10%;
-          inset-block-end: -22px;
-          width: 440px;
-          height: 250px;
+          inset-inline-end: 8%;
+          inset-block-end: 18px;
+          width: 470px;
+          height: 265px;
           pointer-events: none;
-          opacity: 0.94;
+          opacity: 0.98;
         }
 
         .cs-hero-art svg {
@@ -232,8 +232,8 @@ def inject_bento_glass_css() -> None:
           z-index: 4;
           display: grid;
           grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
-          gap: 0.85rem;
-          margin: -2.45rem 1.25rem 1.2rem 1.25rem;
+          gap: 0.9rem;
+          margin: -4.15rem 1.35rem 1.35rem 1.35rem;
           align-items: stretch;
         }
 
@@ -242,13 +242,13 @@ def inject_bento_glass_css() -> None:
           align-items: center;
           justify-content: space-between;
           gap: 0.65rem;
-          padding: 0.9rem 1rem;
+          padding: 0.92rem 1.05rem;
           border-radius: 18px;
-          background: rgba(255, 255, 255, 0.26);
-          backdrop-filter: blur(22px) saturate(175%);
-          -webkit-backdrop-filter: blur(22px) saturate(175%);
+          background: linear-gradient(135deg var(--in-oklab), rgba(66, 98, 224, 0.72), rgba(103, 130, 238, 0.64));
+          backdrop-filter: blur(20px) saturate(180%);
+          -webkit-backdrop-filter: blur(20px) saturate(180%);
           border: 1px solid rgba(255, 255, 255, 0.48);
-          box-shadow: 0 10px 26px rgba(30, 58, 138, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+          box-shadow: 0 12px 28px rgba(30, 58, 138, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.55);
           color: #ffffff;
           min-width: 0;
         }
@@ -258,13 +258,13 @@ def inject_bento_glass_css() -> None:
           align-items: center;
           justify-content: space-between;
           gap: 0.65rem;
-          padding: 1rem 1.1rem;
-          border-radius: 20px;
+          padding: 1.02rem 1.15rem;
+          border-radius: 22px;
           background: #ffffff;
-          border: 1px solid rgba(219, 228, 243, 0.95);
-          box-shadow: 0 14px 32px rgba(30, 58, 138, 0.12);
+          border: 1px solid rgba(219, 228, 243, 0.98);
+          box-shadow: 0 16px 36px rgba(30, 58, 138, 0.14);
           color: var(--cs-text);
-          transform: translateY(-6px);
+          transform: translateY(-4px);
           min-width: 0;
         }
 
@@ -296,8 +296,8 @@ def inject_bento_glass_css() -> None:
 
         .cs-strip-label {
           font-size: 0.76rem;
-          font-weight: 500;
-          opacity: 0.92;
+          font-weight: 600;
+          color: rgba(255, 255, 255, 0.92);
           white-space: nowrap;
           overflow: hidden;
           text-overflow: ellipsis;
@@ -305,7 +305,6 @@ def inject_bento_glass_css() -> None:
 
         .cs-strip-glass-active .cs-strip-label {
           color: var(--cs-text-muted);
-          opacity: 1;
         }
 
         .cs-strip-val-row {
@@ -316,19 +315,28 @@ def inject_bento_glass_css() -> None:
         }
 
         .cs-strip-val {
-          font-size: 1.28rem;
+          font-size: 1.32rem;
           font-weight: 700;
           line-height: 1.15;
+          text-shadow: 0 1px 2px rgba(15, 23, 42, 0.14);
+        }
+
+        .cs-strip-glass-active .cs-strip-val {
+          text-shadow: none;
         }
 
         .cs-delta-pos {
-          font-size: 0.74rem;
+          font-size: 0.72rem;
           font-weight: 700;
-          color: #bbf7d0;
+          padding: 0.1rem 0.42rem;
+          border-radius: 999px;
+          background: rgba(255, 255, 255, 0.22);
+          color: #ecfdf5;
         }
 
         .cs-strip-glass-active .cs-delta-pos {
-          color: var(--cs-emerald);
+          background: #ecfdf5;
+          color: #15803d;
         }
 
         .cs-strip-chevron {
@@ -350,37 +358,61 @@ def inject_bento_glass_css() -> None:
         }
 
         /* Navigation Pill Tabs */
-        .stTabs [data-baseweb="tab-list"] {
-          gap: 0.5rem;
-          background: rgba(255, 255, 255, 0.88);
+        div[data-testid="stTabs"] [data-baseweb="tab-list"] {
+          gap: 0.35rem;
+          background: rgba(255, 255, 255, 0.94);
           backdrop-filter: blur(14px);
-          padding: 0.42rem;
+          padding: 0.36rem;
           border-radius: 999px;
           border: 1px solid var(--cs-card-border);
           box-shadow: var(--cs-shadow);
           width: fit-content;
-          margin-bottom: 1rem;
+          margin-bottom: 1.05rem;
         }
 
-        .stTabs [data-baseweb="tab"] {
-          border-radius: 999px;
-          padding: 0.46rem 1.05rem;
-          font-size: 0.86rem;
-          font-weight: 600;
-          color: var(--cs-text-muted);
-          background: transparent;
-          border: none;
+        div[data-testid="stTabs"] button[role="tab"],
+        div[data-testid="stTabs"] [data-baseweb="tab"] {
+          border-radius: 999px !important;
+          padding: 0.46rem 1.12rem !important;
+          min-height: 36px !important;
+          font-size: 0.85rem !important;
+          font-weight: 600 !important;
+          color: var(--cs-text-muted) !important;
+          background: transparent !important;
+          border: none !important;
+          transition: background-color 0.16s ease, color 0.16s ease;
         }
 
-        .stTabs [aria-selected="true"] {
-          background: #0f172a !important;
+        div[data-testid="stTabs"] button[role="tab"][aria-selected="true"],
+        div[data-testid="stTabs"] [data-baseweb="tab"][aria-selected="true"] {
+          background: linear-gradient(135deg, #0f172a, #1e293b) !important;
           color: #ffffff !important;
-          box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
+          border-radius: 999px !important;
+          box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18) !important;
         }
 
-        .stTabs [data-baseweb="tab-highlight"],
-        .stTabs [data-baseweb="tab-border"] {
-          display: none;
+        div[data-testid="stTabs"] [data-baseweb="tab-highlight"],
+        div[data-testid="stTabs"] [data-baseweb="tab-border"] {
+          display: none !important;
+        }
+
+        /* Sleek dark pill styling for st.pills quick presets */
+        div[data-testid="stPills"] button {
+          border-radius: 999px !important;
+          font-size: 0.78rem !important;
+          font-weight: 600 !important;
+          padding: 0.3rem 0.78rem !important;
+          border: 1px solid #e2e8f0 !important;
+          background: #f8fafc !important;
+          color: #334155 !important;
+        }
+
+        div[data-testid="stPills"] button[aria-pressed="true"],
+        div[data-testid="stPills"] button[data-selected="true"] {
+          background: #0f172a !important;
+          border-color: #0f172a !important;
+          color: #ffffff !important;
+          box-shadow: 0 4px 10px rgba(15, 23, 42, 0.16) !important;
         }
 
         /* Pure White Elevated Bento Cards via st.container(border=True) */
@@ -524,15 +556,15 @@ def inject_bento_glass_css() -> None:
         .cs-spark-bars {
           display: flex;
           align-items: flex-end;
-          gap: 3px;
-          height: 44px;
+          gap: 4px;
+          height: 46px;
           padding: 0.15rem 0;
         }
 
         .cs-spark-bar {
           flex: 1;
-          border-radius: 3px;
-          min-width: 2px;
+          border-radius: 999px;
+          min-width: 3px;
         }
 
         .cs-spark-foot {
@@ -785,14 +817,23 @@ def predict_single_hour(pipeline, row_dict: dict[str, Any]) -> float:
     return float(clip_predictions(pipeline.predict(df_row))[0])
 
 
-def build_sparkline_bars(values: list[float], color_strong: str, color_soft: str) -> str:
+def build_sparkline_bars(
+    values: list[float],
+    color_strong: str,
+    color_soft: str,
+    highlight_mode: str = "top",
+) -> str:
     """Generate clean vertical rounded CSS sparkline bars normalized to container height."""
     max_v = max(values) if values and max(values) > 0 else 1.0
     threshold = max_v * 0.68
     bars_html = []
-    for v in values:
-        pct = max(14, int(round((v / max_v) * 100)))
-        fill = color_strong if v >= threshold else color_soft
+    last_idx = len(values) - 1
+    for idx, v in enumerate(values):
+        pct = max(16, int(round((v / max_v) * 100)))
+        if highlight_mode == "last":
+            fill = color_strong if idx == last_idx else color_soft
+        else:
+            fill = color_strong if v >= threshold else color_soft
         bars_html.append(
             f'<div class="cs-spark-bar" style="height:{pct}%;background:{fill};"></div>'
         )
@@ -813,24 +854,51 @@ def render_hero_and_strip(data: dict[str, Any]) -> None:
     test_rows = int(metadata["test_prediction_rows"])
 
     hero_svg = """
-    <svg viewBox="0 0 440 250" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <svg viewBox="0 0 470 265" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <defs>
-        <linearGradient id="capGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.72"/>
-          <stop offset="45%" stop-color="#dbeafe" stop-opacity="0.34"/>
-          <stop offset="100%" stop-color="#3b5bdb" stop-opacity="0.55"/>
+        <radialGradient id="haloGlow" cx="50%" cy="62%" r="48%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.55"/>
+          <stop offset="55%" stop-color="#bfdbfe" stop-opacity="0.18"/>
+          <stop offset="100%" stop-color="#3b5bdb" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="capBody" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.82"/>
+          <stop offset="32%" stop-color="#93c5fd" stop-opacity="0.42"/>
+          <stop offset="72%" stop-color="#2563eb" stop-opacity="0.62"/>
+          <stop offset="100%" stop-color="#1e40af" stop-opacity="0.72"/>
         </linearGradient>
-        <linearGradient id="rimGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
-          <stop offset="100%" stop-color="#93c5fd" stop-opacity="0.3"/>
+        <linearGradient id="capSpec" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.92"/>
+          <stop offset="50%" stop-color="#ffffff" stop-opacity="0.12"/>
+          <stop offset="100%" stop-color="#dbeafe" stop-opacity="0.78"/>
+        </linearGradient>
+        <linearGradient id="rimStroke" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.98"/>
+          <stop offset="100%" stop-color="#60a5fa" stop-opacity="0.45"/>
         </linearGradient>
       </defs>
-      <g transform="translate(80, 210)">
-        <rect x="-24" y="-125" width="48" height="115" rx="24" transform="rotate(-55)" fill="url(#capGrad)" stroke="url(#rimGrad)" stroke-width="2"/>
-        <rect x="-24" y="-145" width="48" height="128" rx="24" transform="rotate(-27)" fill="url(#capGrad)" stroke="url(#rimGrad)" stroke-width="2"/>
-        <rect x="-24" y="-155" width="48" height="135" rx="24" transform="rotate(0)" fill="url(#capGrad)" stroke="url(#rimGrad)" stroke-width="2.2"/>
-        <rect x="-24" y="-145" width="48" height="128" rx="24" transform="rotate(27)" fill="url(#capGrad)" stroke="url(#rimGrad)" stroke-width="2"/>
-        <rect x="-24" y="-125" width="48" height="115" rx="24" transform="rotate(55)" fill="url(#capGrad)" stroke="url(#rimGrad)" stroke-width="2"/>
+      <circle cx="235" cy="182" r="145" fill="url(#haloGlow)"/>
+      <g transform="translate(235, 225)">
+        <g transform="rotate(-54)">
+          <rect x="-25" y="-138" width="50" height="122" rx="25" fill="url(#capBody)" stroke="url(#rimStroke)" stroke-width="2.2"/>
+          <rect x="-15" y="-128" width="12" height="98" rx="6" fill="url(#capSpec)" opacity="0.65"/>
+        </g>
+        <g transform="rotate(-27)">
+          <rect x="-25" y="-160" width="50" height="142" rx="25" fill="url(#capBody)" stroke="url(#rimStroke)" stroke-width="2.2"/>
+          <rect x="-15" y="-149" width="12" height="114" rx="6" fill="url(#capSpec)" opacity="0.7"/>
+        </g>
+        <g transform="rotate(0)">
+          <rect x="-26" y="-172" width="52" height="152" rx="26" fill="url(#capBody)" stroke="url(#rimStroke)" stroke-width="2.5"/>
+          <rect x="-15" y="-160" width="13" height="122" rx="6.5" fill="url(#capSpec)" opacity="0.78"/>
+        </g>
+        <g transform="rotate(27)">
+          <rect x="-25" y="-160" width="50" height="142" rx="25" fill="url(#capBody)" stroke="url(#rimStroke)" stroke-width="2.2"/>
+          <rect x="-15" y="-149" width="12" height="114" rx="6" fill="url(#capSpec)" opacity="0.7"/>
+        </g>
+        <g transform="rotate(54)">
+          <rect x="-25" y="-138" width="50" height="122" rx="25" fill="url(#capBody)" stroke="url(#rimStroke)" stroke-width="2.2"/>
+          <rect x="-15" y="-128" width="12" height="98" rx="6" fill="url(#capSpec)" opacity="0.65"/>
+        </g>
       </g>
     </svg>
     """
@@ -994,9 +1062,9 @@ def render_command_center(data: dict[str, Any], pipeline) -> None:
         train_df.groupby(temp_bins, observed=False)["count"].mean().dropna().tolist()
     )
 
-    bars_commute = build_sparkline_bars(work_hourly, "#3b82f6", "#bfdbfe")
-    bars_models = build_sparkline_bars(spark_models, "#22c55e", "#bbf7d0")
-    bars_weather = build_sparkline_bars(temp_spark, "#f59e0b", "#fde68a")
+    bars_commute = build_sparkline_bars(work_hourly, "#3b82f6", "#cbd5e1", highlight_mode="top")
+    bars_models = build_sparkline_bars(spark_models, "#16a34a", "#bbf7d0", highlight_mode="last")
+    bars_weather = build_sparkline_bars(temp_spark, "#f59e0b", "#fde68a", highlight_mode="top")
 
     left_bento, right_assistant = st.columns([2.05, 1.0], gap="medium")
 
@@ -1138,8 +1206,12 @@ def render_command_center(data: dict[str, Any], pipeline) -> None:
                 )
                 fig_hr.update_xaxes(dtick=4, title_text=None)
                 fig_hr.update_yaxes(showticklabels=True, title_text=None)
-                apply_bento_plotly_theme(fig_hr, height=205)
-                fig_hr.update_layout(margin=dict(l=24, r=8, t=8, b=22), showlegend=False)
+                apply_bento_plotly_theme(fig_hr, height=225)
+                fig_hr.update_layout(
+                    margin=dict(l=24, r=8, t=8, b=22),
+                    showlegend=False,
+                    bargap=0.42,
+                )
                 st.plotly_chart(fig_hr, use_container_width=True)
 
         with b_col2:
@@ -1182,6 +1254,19 @@ def render_command_center(data: dict[str, Any], pipeline) -> None:
                     """
                 )
 
+                cmp_split_opt = st.radio(
+                    "Split",
+                    ["Days 15–19", "Future 2012"],
+                    horizontal=True,
+                    label_visibility="collapsed",
+                    key="cc_bento_cmp_split",
+                )
+                cmp_key = (
+                    "competition_days_1_14_vs_15_19"
+                    if cmp_split_opt == "Days 15–19"
+                    else "chronological_before_vs_after_2012_07_01"
+                )
+                split_cmp_df = comp_df[comp_df["split"] == cmp_key].copy()
                 compact_models = [
                     "Baseline (Hour x WorkingDay Mean)",
                     "Ridge Regression (Log Target)",
@@ -1198,13 +1283,13 @@ def render_command_center(data: dict[str, Any], pipeline) -> None:
                     "Random Forest (Log Target)": "RF",
                     "Gradient Boosting (Log Target)": "GB (Win)",
                 }
-                sub_cmp = prim_df[prim_df["model"].isin(compact_models)].sort_values(
+                sub_cmp = split_cmp_df[split_cmp_df["model"].isin(compact_models)].sort_values(
                     "val_rmsle", ascending=False
                 )
                 labels_x = [short_names[m] for m in sub_cmp["model"]]
                 vals_y = sub_cmp["val_rmsle"].tolist()
                 cols_cmp = [
-                    "#16a34a" if m == "Gradient Boosting (Log Target)" else "#94a3b8"
+                    "#16a34a" if m == "Gradient Boosting (Log Target)" else "#cbd5e1"
                     for m in sub_cmp["model"]
                 ]
                 fig_cmp = go.Figure(
@@ -1217,10 +1302,30 @@ def render_command_center(data: dict[str, Any], pipeline) -> None:
                         hovertemplate="%{x}<br>Val RMSLE: %{y:.4f}<extra></extra>",
                     )
                 )
-                fig_cmp.update_yaxes(range=[0, max(vals_y) * 1.24], title_text=None)
+                win_x = "GB (Win)"
+                win_y = float(
+                    sub_cmp.loc[
+                        sub_cmp["model"] == "Gradient Boosting (Log Target)", "val_rmsle"
+                    ].iloc[0]
+                )
+                fig_cmp.add_trace(
+                    go.Scatter(
+                        x=[win_x],
+                        y=[win_y + max(vals_y) * 0.14],
+                        mode="markers",
+                        marker=dict(color="#16a34a", size=9, line=dict(color="#ffffff", width=2)),
+                        showlegend=False,
+                        hoverinfo="skip",
+                    )
+                )
+                fig_cmp.update_yaxes(range=[0, max(vals_y) * 1.28], title_text=None)
                 fig_cmp.update_xaxes(title_text=None)
-                apply_bento_plotly_theme(fig_cmp, height=235)
-                fig_cmp.update_layout(margin=dict(l=24, r=8, t=12, b=24), showlegend=False)
+                apply_bento_plotly_theme(fig_cmp, height=225)
+                fig_cmp.update_layout(
+                    margin=dict(l=24, r=8, t=8, b=22),
+                    showlegend=False,
+                    bargap=0.45,
+                )
                 st.plotly_chart(fig_cmp, use_container_width=True)
 
     with right_assistant:
@@ -1239,7 +1344,7 @@ def render_command_center(data: dict[str, Any], pipeline) -> None:
             )
 
             presets = {
-                "Morning Rush": {
+                "Rush 8 AM": {
                     "hour": 8,
                     "workingday": 1,
                     "weather": 1,
@@ -1247,7 +1352,7 @@ def render_command_center(data: dict[str, Any], pipeline) -> None:
                     "humidity": 55,
                     "date": date(2012, 6, 15),
                 },
-                "Weekend 1 PM": {
+                "Weekend": {
                     "hour": 13,
                     "workingday": 0,
                     "weather": 1,
@@ -1255,7 +1360,7 @@ def render_command_center(data: dict[str, Any], pipeline) -> None:
                     "humidity": 48,
                     "date": date(2012, 6, 16),
                 },
-                "Rainy Commute": {
+                "Rainy 5 PM": {
                     "hour": 17,
                     "workingday": 1,
                     "weather": 3,
@@ -1263,7 +1368,7 @@ def render_command_center(data: dict[str, Any], pipeline) -> None:
                     "humidity": 88,
                     "date": date(2012, 10, 15),
                 },
-                "Late Night": {
+                "Night 2 AM": {
                     "hour": 2,
                     "workingday": 1,
                     "weather": 1,
@@ -1277,7 +1382,7 @@ def render_command_center(data: dict[str, Any], pipeline) -> None:
                 preset_choice = st.pills(
                     "Quick Scenario",
                     options=list(presets.keys()),
-                    default="Morning Rush",
+                    default="Rush 8 AM",
                     label_visibility="collapsed",
                     key="cc_preset",
                 )
@@ -1289,35 +1394,19 @@ def render_command_center(data: dict[str, Any], pipeline) -> None:
                     label_visibility="collapsed",
                     key="cc_preset",
                 )
-            chosen = presets[preset_choice or "Morning Rush"]
+            preset_key = preset_choice or "Rush 8 AM"
+            chosen = presets[preset_key]
 
-            c_q1, c_q2 = st.columns(2)
-            with c_q1:
-                q_hour = st.slider(
-                    "Hour", 0, 23, value=chosen["hour"], key=f"cc_h_{preset_choice}"
-                )
-            with c_q2:
-                q_temp = st.slider(
-                    "Temp (°C)", 2.0, 40.0, value=float(chosen["temp"]), step=0.5, key=f"cc_t_{preset_choice}"
-                )
+            # Compute forecast from live widget state (using session_state defaults on first load)
+            h_key = f"cc_h_{preset_key}"
+            t_key = f"cc_t_{preset_key}"
+            w_key = f"cc_w_{preset_key}"
+            wk_key = f"cc_wk_{preset_key}"
 
-            c_q3, c_q4 = st.columns(2)
-            with c_q3:
-                q_weather = st.selectbox(
-                    "Weather",
-                    options=[1, 2, 3, 4],
-                    index=chosen["weather"] - 1,
-                    format_func=lambda k: {1: "1 Clear", 2: "2 Mist", 3: "3 Light Rain", 4: "4 Severe"}[k],
-                    key=f"cc_w_{preset_choice}",
-                )
-            with c_q4:
-                q_work = st.selectbox(
-                    "Day Type",
-                    options=[1, 0],
-                    index=0 if chosen["workingday"] == 1 else 1,
-                    format_func=lambda k: "Working Day" if k == 1 else "Weekend / Off",
-                    key=f"cc_wk_{preset_choice}",
-                )
+            q_hour = int(st.session_state.get(h_key, chosen["hour"]))
+            q_temp = float(st.session_state.get(t_key, chosen["temp"]))
+            q_weather = int(st.session_state.get(w_key, chosen["weather"]))
+            q_work = int(st.session_state.get(wk_key, chosen["workingday"]))
 
             q_date = chosen["date"]
             q_dt_str = datetime(
@@ -1327,9 +1416,9 @@ def render_command_center(data: dict[str, Any], pipeline) -> None:
                 "datetime": q_dt_str,
                 "season": infer_season_from_month(q_date.month),
                 "holiday": 0,
-                "workingday": int(q_work),
-                "weather": int(q_weather),
-                "temp": float(q_temp),
+                "workingday": q_work,
+                "weather": q_weather,
+                "temp": q_temp,
                 "atemp": float(q_temp + 1.5),
                 "humidity": float(chosen["humidity"]),
                 "windspeed": 12.0,
@@ -1341,29 +1430,55 @@ def render_command_center(data: dict[str, Any], pipeline) -> None:
 
             render_html(
                 f"""
-                <div style="margin-top:0.4rem;">
+                <div style="margin-top:0.35rem;margin-bottom:0.65rem;">
                   <div class="cs-chat-bot">
                     <span class="cs-bot-avatar">🤖</span>
                     <div class="cs-bot-bubble">
-                      Ready to forecast hourly rentals with our saved <strong>Gradient Boosting</strong> model.
+                      Ready to forecast hourly demand using our validated <strong>Gradient Boosting</strong> pipeline.
                     </div>
                   </div>
                   <div class="cs-user-row">
                     <div class="cs-user-bubble">
-                      Estimate <strong>{q_hour:02d}:00</strong> on a <strong>{'Working Day' if q_work == 1 else 'Non-Working Day'}</strong> at <strong>{q_temp:.1f}°C</strong> ({WEATHER_LABELS[q_weather]}).
+                      Forecast <strong>{q_hour:02d}:00</strong> · <strong>{'Working Day' if q_work == 1 else 'Weekend / Off'}</strong> · <strong>{q_temp:.1f}°C</strong> ({WEATHER_LABELS[q_weather]}).
                     </div>
                   </div>
                   <div class="cs-chat-bot">
                     <span class="cs-bot-avatar">🚲</span>
-                    <div class="cs-bot-bubble">
-                      <div style="font-size:0.78rem;color:#475569;margin-bottom:0.15rem;">Estimated City-Wide Demand</div>
-                      <div style="font-size:1.55rem;font-weight:800;color:#0f172a;line-height:1.15;">{q_pred:,.0f} <span style="font-size:0.9rem;font-weight:600;">rentals / hr</span></div>
-                      <div style="margin-top:0.45rem;"><span class="cs-badge {q_cls}">{q_badge}</span></div>
+                    <div class="cs-bot-bubble" style="width:100%;background:linear-gradient(135deg var(--in-oklab), #f8faff, #f1f5ff);border-color:#dbeafe;">
+                      <div style="font-size:0.75rem;color:#475569;margin-bottom:0.15rem;">Estimated City-Wide Demand</div>
+                      <div style="font-size:1.65rem;font-weight:800;color:#0f172a;line-height:1.12;">{q_pred:,.0f} <span style="font-size:0.88rem;font-weight:600;color:#475569;">rentals / hr</span></div>
+                      <div style="margin-top:0.42rem;"><span class="cs-badge {q_cls}">{q_badge}</span></div>
                     </div>
                   </div>
                 </div>
                 """
             )
+
+            c_q1, c_q2 = st.columns(2)
+            with c_q1:
+                st.slider("Hour", 0, 23, value=chosen["hour"], key=h_key)
+            with c_q2:
+                st.slider(
+                    "Temp (°C)", 2.0, 40.0, value=float(chosen["temp"]), step=0.5, key=t_key
+                )
+
+            c_q3, c_q4 = st.columns(2)
+            with c_q3:
+                st.selectbox(
+                    "Weather",
+                    options=[1, 2, 3, 4],
+                    index=chosen["weather"] - 1,
+                    format_func=lambda k: {1: "1 Clear", 2: "2 Mist", 3: "3 Light Rain", 4: "4 Severe"}[k],
+                    key=w_key,
+                )
+            with c_q4:
+                st.selectbox(
+                    "Day Type",
+                    options=[1, 0],
+                    index=0 if chosen["workingday"] == 1 else 1,
+                    format_func=lambda k: "Working Day" if k == 1 else "Weekend / Off",
+                    key=wk_key,
+                )
 
 
 def render_demand_explorer(train_df: pd.DataFrame) -> None:
