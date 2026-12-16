@@ -1,4 +1,4 @@
-"""CycleSense Zentra-Inspired Analytical White-Glassmorphism Dashboard (Phases 7–8)."""
+"""CycleSense Analytical Demand Forecasting Dashboard."""
 
 from __future__ import annotations
 
@@ -35,11 +35,21 @@ from src.modeling import expm1_clip_nonneg  # noqa: F401, E402
 from src.validation import clip_predictions  # noqa: E402
 
 st.set_page_config(
-    page_title="CycleSense · Urban Mobility Overview",
-    page_icon="🚲",
+    page_title="CycleSense — Hourly Bicycle Demand Forecasting",
     layout="wide",
     initial_sidebar_state="collapsed",
 )
+
+# Semantic Chart Palette (Rule 17)
+COLOR_ACTUAL = "#111827"
+COLOR_PREDICTION = "#2563eb"
+COLOR_TEST_FORECAST = "#1d4ed8"
+COLOR_UNCERTAINTY_FILL = "rgba(37, 99, 235, 0.14)"
+COLOR_SELECTED = "#15803d"
+COLOR_WARNING = "#d97706"
+COLOR_ERROR = "#dc2626"
+COLOR_BASELINE = "#64748b"
+COLOR_TRAIN_BAR = "#94a3b8"
 
 
 def render_html(html: str) -> None:
@@ -48,273 +58,146 @@ def render_html(html: str) -> None:
     st.markdown(cleaned, unsafe_allow_html=True)
 
 
-def inject_zentra_glass_css() -> None:
-    """Apply Zentra-inspired clean alabaster/white frosted glass UI with smooth animations."""
+def inject_restrained_css() -> None:
+    """Apply clean, solid-surface analytical UI styles with consistent geometry and hierarchy."""
     render_html(
         """
         <style>
         :root {
           color-scheme: light;
-          --in-oklab: ;
-          --z-bg: #f5f6f8;
-          --z-surface: rgba(255, 255, 255, 0.92);
-          --z-surface-solid: #ffffff;
-          --z-border: rgba(226, 232, 240, 0.95);
-          --z-text: #111827;
-          --z-text-secondary: #374151;
-          --z-text-muted: #4b5563;
-          --z-obsidian: #111827;
-          --z-blue: #2563eb;
-          --z-green: #16a34a;
-          --z-magenta: #db2777;
-          --z-amber: #d97706;
-          --z-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.035);
-          --z-shadow-hover: 0 6px 16px rgba(37, 99, 235, 0.08), 0 14px 30px rgba(15, 23, 42, 0.06);
-        }
-
-        @supports (background: linear-gradient(in oklab, white, black)) {
-          :root {
-            --in-oklab: in oklab;
-          }
+          --cs-bg: #f8fafc;
+          --cs-surface: #ffffff;
+          --cs-surface-subtle: #f1f5f9;
+          --cs-border: #e2e8f0;
+          --cs-border-strong: #cbd5e1;
+          --cs-text: #0f172a;
+          --cs-text-secondary: #334155;
+          --cs-text-muted: #475569;
+          --cs-blue: #2563eb;
+          --cs-green: #15803d;
+          --cs-amber: #b45309;
+          --cs-red: #dc2626;
+          --cs-radius-card: 8px;
+          --cs-radius-control: 6px;
+          --cs-radius-tag: 4px;
         }
 
         .stApp {
-          background-color: var(--z-bg);
-          background-image:
-            radial-gradient(circle at 15% 0%, rgba(37, 99, 235, 0.045), transparent 36%),
-            radial-gradient(circle at 88% 4%, rgba(219, 39, 119, 0.035), transparent 30%),
-            linear-gradient(180deg var(--in-oklab), #f7f8fa 0%, #f1f3f6 100%);
-          color: var(--z-text);
-          font-size: 15px;
+          background-color: var(--cs-bg);
+          color: var(--cs-text);
+          font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+          font-size: 14.5px;
         }
 
         .block-container {
-          padding-top: 1.05rem !important;
+          padding-top: 1.25rem !important;
           padding-bottom: 2rem !important;
-          padding-left: 1.85rem !important;
-          padding-right: 1.85rem !important;
-          max-width: 100% !important;
+          padding-left: 1.75rem !important;
+          padding-right: 1.75rem !important;
+          max-width: 1440px !important;
         }
 
-        /* Smooth Entrance & Micro-Interaction Keyframes */
-        @keyframes zFadeUp {
-          from {
-            opacity: 0;
-            transform: translateY(10px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-
-        @keyframes zChartSweep {
-          from {
-            opacity: 0;
-            transform: translateY(8px);
-            clip-path: inset(0 100% 0 0);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-            clip-path: inset(0 0 0 0);
-          }
-        }
-
-        @keyframes zBarGrow {
-          from {
-            transform: scaleX(0);
-          }
-          to {
-            transform: scaleX(1);
-          }
-        }
-
-        /* Top Zentra-Style Brand + Navigation Strip */
-        .z-topbar {
+        /* Compact Page Header */
+        .cs-header {
           display: flex;
           flex-wrap: wrap;
-          align-items: center;
+          align-items: flex-end;
           justify-content: space-between;
-          gap: 0.75rem 1.25rem;
-          background: var(--z-surface);
-          backdrop-filter: blur(16px) saturate(150%);
-          -webkit-backdrop-filter: blur(16px) saturate(150%);
-          border: 1px solid var(--z-border);
-          border-radius: 16px;
-          padding: 0.65rem 1.15rem;
-          box-shadow: var(--z-shadow);
-          margin-bottom: 0.7rem;
+          gap: 0.75rem 1.5rem;
+          padding-bottom: 0.85rem;
+          border-bottom: 1px solid var(--cs-border);
+          margin-bottom: 0.9rem;
         }
 
-        .z-brand {
-          display: inline-flex;
-          align-items: center;
-          gap: 0.6rem;
-        }
-
-        .z-logo-mark {
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          width: 32px;
-          height: 32px;
-          border-radius: 9px;
-          background: linear-gradient(135deg var(--in-oklab), #f59e0b, #ea580c);
-          color: #ffffff;
-          font-size: 1rem;
-          font-weight: 800;
-          box-shadow: 0 3px 8px rgba(234, 88, 12, 0.25);
-        }
-
-        .z-brand-name {
-          font-size: 1.08rem;
-          font-weight: 800;
-          color: var(--z-text);
-          letter-spacing: -0.01em;
-        }
-
-        .z-brand-sub {
-          font-size: 0.85rem;
-          color: var(--z-text-muted);
-          font-weight: 500;
-        }
-
-        .z-top-pills {
-          display: flex;
-          flex-wrap: wrap;
-          align-items: center;
-          gap: 0.45rem;
-        }
-
-        .z-pill {
-          display: inline-flex;
-          align-items: center;
-          gap: 0.35rem;
-          padding: 0.28rem 0.72rem;
-          border-radius: 999px;
-          font-size: 0.82rem;
+        .cs-title {
+          font-size: 1.45rem;
           font-weight: 600;
-          background: #f8fafc;
-          border: 1px solid #e2e8f0;
-          color: var(--z-text-secondary);
+          color: var(--cs-text);
+          margin: 0 0 0.2rem 0;
+          line-height: 1.25;
         }
 
-        .z-pill-dark {
-          background: var(--z-obsidian);
-          border-color: var(--z-obsidian);
-          color: #ffffff;
-        }
-
-        .z-pill-blue {
-          background: #eff6ff;
-          border-color: #bfdbfe;
-          color: #1e40af;
-        }
-
-        .z-pill-green {
-          background: #f0fdf4;
-          border-color: #bbf7d0;
-          color: #166534;
-        }
-
-        /* Sub-Header Row: "Overview" + Date & Partition Selector Chips */
-        .z-subbar {
-          display: flex;
-          flex-wrap: wrap;
-          align-items: center;
-          justify-content: space-between;
-          gap: 0.65rem 1rem;
-          margin: 0.15rem 0 0.8rem 0;
-        }
-
-        .z-overview-title {
-          display: flex;
-          align-items: center;
-          gap: 0.6rem;
-        }
-
-        .z-overview-h1 {
-          font-size: 1.7rem;
-          font-weight: 700;
-          color: var(--z-text);
+        .cs-meta-line {
+          font-size: 0.875rem;
+          color: var(--cs-text-muted);
           margin: 0;
-          letter-spacing: -0.02em;
-          line-height: 1.15;
+          line-height: 1.4;
         }
 
-        .z-version-chip {
-          display: inline-flex;
-          align-items: center;
-          gap: 0.3rem;
-          padding: 0.22rem 0.62rem;
-          border-radius: 999px;
-          background: #ffffff;
-          border: 1px solid #e5e7eb;
-          font-size: 0.8rem;
-          font-weight: 600;
-          color: var(--z-text-muted);
-          box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-        }
-
-        .z-date-strip {
+        .cs-partition-bar {
           display: flex;
           flex-wrap: wrap;
+          gap: 0.5rem;
           align-items: center;
-          gap: 0.45rem;
-          font-size: 0.84rem;
-          color: var(--z-text-muted);
         }
 
-        .z-date-chip {
-          display: inline-flex;
-          align-items: center;
-          gap: 0.38rem;
-          padding: 0.34rem 0.78rem;
-          border-radius: 10px;
-          background: #ffffff;
-          border: 1px solid #e5e7eb;
-          color: var(--z-text);
+        .cs-tag {
+          display: inline-block;
+          padding: 0.22rem 0.55rem;
+          border-radius: var(--cs-radius-tag);
+          font-size: 0.8125rem;
+          font-weight: 500;
+          background: var(--cs-surface);
+          border: 1px solid var(--cs-border-strong);
+          color: var(--cs-text-secondary);
+          font-variant-numeric: tabular-nums;
+        }
+
+        .cs-tag-selected {
+          background: #f0fdf4;
+          border-color: #86efac;
+          color: #14532d;
           font-weight: 600;
-          box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
         }
 
-        /* Zentra-Style Navigation Pill Bar */
+        .cs-tag-prediction {
+          background: #eff6ff;
+          border-color: #93c5fd;
+          color: #1e3a8a;
+          font-weight: 600;
+        }
+
+        .cs-tag-warning {
+          background: #fffbeb;
+          border-color: #fcd34d;
+          color: #78350f;
+          font-weight: 600;
+        }
+
+        /* Consistent Tab Navigation */
         div[data-testid="stTabs"] [data-baseweb="tab-list"] {
-          gap: 0.3rem;
-          background: #ffffff;
-          padding: 0.32rem;
-          border-radius: 14px;
-          border: 1px solid var(--z-border);
-          box-shadow: var(--z-shadow);
+          gap: 0.25rem;
+          background: var(--cs-surface);
+          padding: 0.25rem;
+          border-radius: var(--cs-radius-card);
+          border: 1px solid var(--cs-border);
           width: fit-content;
-          margin-bottom: 0.95rem;
+          margin-bottom: 1rem;
         }
 
         div[data-testid="stTabs"] button[role="tab"],
         div[data-testid="stTabs"] [data-baseweb="tab"] {
-          border-radius: 10px !important;
-          padding: 0.5rem 1.25rem !important;
-          min-height: 38px !important;
-          font-size: 0.94rem !important;
+          border-radius: var(--cs-radius-control) !important;
+          padding: 0.45rem 1rem !important;
+          min-height: 36px !important;
+          font-size: 0.9rem !important;
           font-weight: 600 !important;
-          color: var(--z-text-muted) !important;
+          color: var(--cs-text-secondary) !important;
           background: transparent !important;
-          border: none !important;
-          transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+          border: 1px solid transparent !important;
+          transition: background-color 0.15s ease, color 0.15s ease;
         }
 
         div[data-testid="stTabs"] button[role="tab"]:hover {
-          background: #f3f4f6 !important;
-          color: var(--z-text) !important;
+          background: var(--cs-surface-subtle) !important;
+          color: var(--cs-text) !important;
         }
 
         div[data-testid="stTabs"] button[role="tab"][aria-selected="true"],
         div[data-testid="stTabs"] [data-baseweb="tab"][aria-selected="true"] {
-          background: var(--z-obsidian) !important;
+          background: var(--cs-text) !important;
           color: #ffffff !important;
-          border-radius: 10px !important;
-          box-shadow: 0 3px 10px rgba(17, 24, 39, 0.18) !important;
+          border-color: var(--cs-text) !important;
         }
 
         div[data-testid="stTabs"] [data-baseweb="tab-highlight"],
@@ -322,300 +205,132 @@ def inject_zentra_glass_css() -> None:
           display: none !important;
         }
 
-        /* 4-Column Zentra Bento KPI Cards with Striped Progress Indicators */
-        .z-kpi-grid {
+        /* 4-Column Flat KPI Row */
+        .cs-kpi-row {
           display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
-          gap: 0.95rem;
-          margin-bottom: 0.95rem;
+          grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+          gap: 0.85rem;
+          margin-bottom: 1rem;
         }
 
-        .z-kpi-card {
-          background: var(--z-surface);
-          backdrop-filter: blur(18px) saturate(160%);
-          -webkit-backdrop-filter: blur(18px) saturate(160%);
-          border: 1px solid var(--z-border);
-          border-radius: 18px;
-          padding: 1.05rem 1.2rem;
-          box-shadow: var(--z-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+        .cs-kpi-cell {
+          background: var(--cs-surface);
+          border: 1px solid var(--cs-border);
+          border-radius: var(--cs-radius-card);
+          padding: 0.9rem 1.05rem;
           min-width: 0;
         }
 
-        .z-kpi-head {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 0.5rem;
-          margin-bottom: 0.35rem;
-        }
-
-        .z-kpi-title {
-          font-size: 0.9rem;
-          font-weight: 700;
-          color: var(--z-text);
-        }
-
-        .z-kpi-delta {
-          display: inline-flex;
-          align-items: center;
-          gap: 0.2rem;
-          padding: 0.16rem 0.5rem;
-          border-radius: 999px;
-          font-size: 0.76rem;
-          font-weight: 700;
-          background: #dcfce7;
-          color: #15803d;
-        }
-
-        .z-kpi-delta-blue {
-          background: #dbeafe;
-          color: #1d4ed8;
-        }
-
-        .z-kpi-val-row {
-          display: flex;
-          align-items: baseline;
-          gap: 0.45rem;
-          margin-bottom: 0.35rem;
-        }
-
-        .z-kpi-val {
-          font-size: 1.95rem;
-          font-weight: 700;
-          letter-spacing: -0.02em;
-          color: var(--z-text);
-          line-height: 1.1;
-        }
-
-        .z-kpi-unit {
-          font-size: 0.92rem;
+        .cs-kpi-label {
+          font-size: 0.8125rem;
           font-weight: 600;
-          color: var(--z-text-muted);
+          color: var(--cs-text-muted);
+          margin-bottom: 0.25rem;
         }
 
-        .z-kpi-ci {
-          font-size: 0.83rem;
+        .cs-kpi-value {
+          font-size: 1.55rem;
           font-weight: 600;
-          color: var(--z-blue);
-          margin-bottom: 0.45rem;
+          color: var(--cs-text);
+          line-height: 1.2;
+          margin-bottom: 0.2rem;
+          font-variant-numeric: tabular-nums;
         }
 
-        /* Zentra-Signature Diagonal Striped Progress Bar */
-        .z-stripe-track {
-          width: 100%;
-          height: 8px;
-          border-radius: 999px;
-          background: #f1f5f9;
-          overflow: clip;
-          margin-bottom: 0.48rem;
+        .cs-kpi-ci {
+          font-size: 0.8125rem;
+          font-weight: 500;
+          color: var(--cs-blue);
+          margin-bottom: 0.25rem;
+          font-variant-numeric: tabular-nums;
         }
 
-        .z-stripe-fill {
-          height: 100%;
-          border-radius: 999px;
-          transform-origin: left center;
+        .cs-kpi-note {
+          font-size: 0.8125rem;
+          color: var(--cs-text-muted);
+          line-height: 1.4;
         }
 
-        .z-stripe-green {
-          background: repeating-linear-gradient(
-            -45deg,
-            #22c55e,
-            #22c55e 4px,
-            #4ade80 4px,
-            #4ade80 7px
-          );
-        }
-
-        .z-stripe-blue {
-          background: repeating-linear-gradient(
-            -45deg,
-            #2563eb,
-            #2563eb 4px,
-            #60a5fa 4px,
-            #60a5fa 7px
-          );
-        }
-
-        .z-stripe-magenta {
-          background: repeating-linear-gradient(
-            -45deg,
-            #db2777,
-            #db2777 4px,
-            #f472b6 4px,
-            #f472b6 7px
-          );
-        }
-
-        .z-stripe-amber {
-          background: repeating-linear-gradient(
-            -45deg,
-            #d97706,
-            #d97706 4px,
-            #fbbf24 4px,
-            #fbbf24 7px
-          );
-        }
-
-        .z-kpi-desc {
-          font-size: 0.83rem;
-          color: var(--z-text-muted);
-          line-height: 1.42;
-        }
-
-        /* White Glass Bento Cards wrapping Streamlit containers */
+        /* Single-Level Section Containers */
         div[data-testid="stVerticalBlockBorderWrapper"] {
-          background: var(--z-surface);
-          backdrop-filter: blur(18px) saturate(160%);
-          -webkit-backdrop-filter: blur(18px) saturate(160%);
-          border: 1px solid var(--z-border) !important;
-          border-radius: 20px !important;
-          box-shadow: var(--z-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.95);
-          padding: 1.1rem 1.3rem !important;
+          background: var(--cs-surface);
+          border: 1px solid var(--cs-border) !important;
+          border-radius: var(--cs-radius-card) !important;
+          box-shadow: none !important;
+          padding: 1rem 1.15rem !important;
         }
 
-        .z-card-title {
-          font-size: 1.08rem;
-          font-weight: 700;
-          color: var(--z-text);
-          margin: 0 0 0.25rem 0;
+        .cs-section-title {
+          font-size: 1.05rem;
+          font-weight: 600;
+          color: var(--cs-text);
+          margin: 0 0 0.2rem 0;
         }
 
-        .z-card-sub {
-          font-size: 0.88rem;
-          color: var(--z-text-secondary);
-          margin: 0 0 0.7rem 0;
+        .cs-section-caption {
+          font-size: 0.875rem;
+          color: var(--cs-text-muted);
+          margin: 0 0 0.75rem 0;
           line-height: 1.45;
         }
 
-        /* Zentra Bottom Frosted Blue Exploration Strip */
-        .z-frosted-footer {
-          background: linear-gradient(
-            180deg var(--in-oklab),
-            rgba(239, 246, 255, 0.65) 0%,
-            rgba(219, 234, 254, 0.86) 100%
-          );
-          backdrop-filter: blur(14px);
-          border: 1px solid #bfdbfe;
-          border-radius: 14px;
-          padding: 0.82rem 1.05rem;
-          margin-top: 0.55rem;
-          font-size: 0.88rem;
-          color: #1e293b;
-          line-height: 1.5;
+        .cs-note-bar {
+          background: var(--cs-surface-subtle);
+          border-left: 3px solid var(--cs-blue);
+          border-radius: 0 var(--cs-radius-control) var(--cs-radius-control) 0;
+          padding: 0.65rem 0.9rem;
+          font-size: 0.875rem;
+          color: var(--cs-text-secondary);
+          line-height: 1.45;
+          margin-top: 0.5rem;
         }
 
-        .z-inline-tag {
-          display: inline-block;
-          padding: 0.08rem 0.45rem;
-          border-radius: 6px;
-          font-size: 0.82rem;
-          font-weight: 700;
-          background: #ffedd5;
-          color: #9a3412;
-          border: 1px solid #fed7aa;
-        }
-
-        .z-inline-tag-blue {
-          background: #dbeafe;
-          color: #1e40af;
-          border-color: #bfdbfe;
-        }
-
-        /* Zentra Gradient Glass Insights Banner inside Governance Card */
-        .z-glass-insight-box {
-          position: relative;
-          border-radius: 16px;
-          padding: 0.95rem 1.15rem;
-          margin-bottom: 0.85rem;
-          overflow: clip;
-          background:
-            radial-gradient(circle at 85% 20%, rgba(251, 191, 36, 0.28), transparent 45%),
-            linear-gradient(125deg var(--in-oklab), rgba(59, 130, 246, 0.16) 0%, rgba(147, 197, 253, 0.24) 55%, rgba(253, 230, 138, 0.26) 100%);
-          border: 1px solid rgba(147, 197, 253, 0.65);
-          box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
-        }
-
-        .z-gov-table {
+        .cs-gov-table {
           width: 100%;
           border-collapse: collapse;
-          font-size: 0.87rem;
-          color: var(--z-text);
+          font-size: 0.875rem;
+          color: var(--cs-text);
         }
 
-        .z-gov-table th,
-        .z-gov-table td {
+        .cs-gov-table th,
+        .cs-gov-table td {
           text-align: left;
           padding: 0.5rem 0.65rem;
-          border-bottom: 1px solid #e5e7eb;
+          border-bottom: 1px solid var(--cs-border);
           vertical-align: top;
           line-height: 1.42;
         }
 
-        .z-gov-table th {
-          width: 31%;
-          font-weight: 700;
-          color: var(--z-text-secondary);
-          background: rgba(249, 250, 251, 0.85);
+        .cs-gov-table th {
+          width: 30%;
+          font-weight: 600;
+          color: var(--cs-text-secondary);
+          background: var(--cs-bg);
         }
 
-        .cs-badge {
-          display: inline-flex;
-          align-items: center;
-          gap: 0.32rem;
-          padding: 0.25rem 0.7rem;
-          border-radius: 999px;
-          font-size: 0.82rem;
-          font-weight: 700;
-          border: 1px solid #bfdbfe;
-          background: #eff6ff;
-          color: #1e40af;
+        .cs-forecast-readout {
+          padding: 0.75rem 0 0.9rem 0;
+          border-bottom: 1px solid var(--cs-border);
+          margin-bottom: 0.85rem;
         }
 
-        .cs-badge-emerald { border-color: #bbf7d0; background: #f0fdf4; color: #166534; }
-        .cs-badge-violet { border-color: #fbcfe8; background: #fdf2f8; color: #9d174d; }
-        .cs-badge-amber { border-color: #fde68a; background: #fffbeb; color: #92400e; }
-
-        /* Enable Smooth Entrance & Chart Reveal Animations only when motion is allowed */
-        @media (prefers-reduced-motion: no-preference) {
-          .z-kpi-card {
-            animation: zFadeUp 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-          }
-          .z-kpi-card:nth-child(2) { animation-delay: 0.06s; }
-          .z-kpi-card:nth-child(3) { animation-delay: 0.12s; }
-          .z-kpi-card:nth-child(4) { animation-delay: 0.18s; }
-          .z-kpi-card:hover {
-            transform: translateY(-2px);
-            box-shadow: var(--z-shadow-hover);
-          }
-
-          div[data-testid="stVerticalBlockBorderWrapper"] {
-            animation: zFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
-            transition: box-shadow 0.22s ease;
-          }
-          div[data-testid="stVerticalBlockBorderWrapper"]:hover {
-            box-shadow: var(--z-shadow-hover);
-          }
-
-          div[data-testid="stPlotlyChart"] .js-plotly-plot {
-            animation: zChartSweep 0.78s cubic-bezier(0.22, 1, 0.36, 1) both;
-          }
-
-          .z-stripe-fill {
-            animation: zBarGrow 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
-          }
+        .cs-forecast-number {
+          font-size: 2rem;
+          font-weight: 600;
+          color: var(--cs-text);
+          line-height: 1.15;
+          font-variant-numeric: tabular-nums;
+          margin: 0.15rem 0 0.35rem 0;
         }
 
         @media (forced-colors: active) {
-          .z-topbar,
-          .z-kpi-card,
-          .z-frosted-footer,
-          .z-glass-insight-box,
+          .cs-kpi-cell,
+          .cs-tag,
+          .cs-note-bar,
           div[data-testid="stVerticalBlockBorderWrapper"] {
             border: 1px solid CanvasText !important;
             background: Canvas !important;
             color: CanvasText !important;
-            box-shadow: none !important;
           }
         }
         </style>
@@ -708,36 +423,44 @@ def compute_bootstrap_metric_cis(
     }
 
 
-def apply_zentra_plotly_theme(fig: go.Figure, height: int = 420) -> go.Figure:
-    """Apply clean Zentra typography, gridlines, and smooth transition animations to every chart."""
+def apply_plotly_standards(fig: go.Figure, height: int = 400) -> go.Figure:
+    """Apply restrained chart typography, minimal gridlines, and subtle state-change transitions."""
     fig.update_layout(
         template="plotly_white",
         height=height,
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(255,255,255,0.65)",
-        font=dict(color="#111827", size=13),
-        title_font=dict(color="#111827", size=15),
-        margin=dict(l=48, r=24, t=54, b=48),
-        uirevision="cyclesense-ui",
-        transition=dict(duration=700, easing="cubic-in-out"),
-        legend=dict(
-            bgcolor="rgba(255,255,255,0.92)",
-            bordercolor="rgba(226,232,240,0.9)",
-            borderwidth=1,
-            font=dict(size=12.5, color="#111827"),
+        paper_bgcolor="#ffffff",
+        plot_bgcolor="#ffffff",
+        font=dict(
+            family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+            color="#0f172a",
+            size=13,
         ),
-        hoverlabel=dict(bgcolor="#ffffff", font_color="#111827", font_size=13),
+        title_font=dict(color="#0f172a", size=14.5),
+        margin=dict(l=52, r=24, t=52, b=48),
+        uirevision="cyclesense-state",
+        transition=dict(duration=320, easing="cubic-in-out"),
+        legend=dict(
+            bgcolor="#ffffff",
+            bordercolor="#e2e8f0",
+            borderwidth=1,
+            font=dict(size=12.5, color="#334155"),
+        ),
+        hoverlabel=dict(bgcolor="#ffffff", font_color="#0f172a", font_size=12.5),
     )
     fig.update_xaxes(
-        gridcolor="rgba(226, 232, 240, 0.65)",
-        title_font=dict(size=13.5, color="#374151"),
-        tickfont=dict(size=12.5, color="#4b5563"),
+        showgrid=True,
+        gridcolor="#f1f5f9",
+        linecolor="#cbd5e1",
+        title_font=dict(size=13, color="#334155"),
+        tickfont=dict(size=12, color="#475569"),
         zeroline=False,
     )
     fig.update_yaxes(
-        gridcolor="rgba(226, 232, 240, 0.65)",
-        title_font=dict(size=13.5, color="#374151"),
-        tickfont=dict(size=12.5, color="#4b5563"),
+        showgrid=True,
+        gridcolor="#f1f5f9",
+        linecolor="#cbd5e1",
+        title_font=dict(size=13, color="#334155"),
+        tickfont=dict(size=12, color="#475569"),
         zeroline=False,
     )
     return fig
@@ -754,15 +477,15 @@ def infer_season_from_month(month: int) -> int:
     return 4
 
 
-def demand_regime_badge(predicted_count: float) -> tuple[str, str]:
-    """Return icon + label + CSS badge class without relying on color alone."""
+def demand_regime_tag(predicted_count: float) -> tuple[str, str]:
+    """Return plain-text demand regime label and semantic tag class."""
     if predicted_count >= 400:
-        return "🔥 Peak Demand (>= 400/hr)", "cs-badge-violet"
+        return "Peak Demand (>= 400 bikes/hr)", "cs-tag-prediction"
     if predicted_count >= 250:
-        return "📈 High Demand (250–399/hr)", "cs-badge"
+        return "High Demand (250–399 bikes/hr)", "cs-tag-prediction"
     if predicted_count >= 100:
-        return "🚲 Moderate Demand (100–249/hr)", "cs-badge-emerald"
-    return "🌙 Low Demand (< 100/hr)", "cs-badge-amber"
+        return "Moderate Demand (100–249 bikes/hr)", "cs-tag-selected"
+    return "Low Demand (< 100 bikes/hr)", "cs-tag-warning"
 
 
 def predict_single_hour(pipeline, row_dict: dict[str, Any]) -> float:
@@ -771,8 +494,8 @@ def predict_single_hour(pipeline, row_dict: dict[str, Any]) -> float:
     return float(clip_predictions(pipeline.predict(df_row))[0])
 
 
-def render_zentra_header(data: dict[str, Any]) -> None:
-    """Render clean Zentra-inspired top brand strip and analytical overview sub-bar."""
+def render_header(data: dict[str, Any]) -> None:
+    """Render concise technical header identifying model, version, and data splits."""
     metadata: dict[str, Any] = data["metadata"]
     audit: dict[str, Any] = data["audit"]
     sk_ver = getattr(sklearn, "__version__", "1.6.1")
@@ -780,54 +503,26 @@ def render_zentra_header(data: dict[str, Any]) -> None:
 
     render_html(
         f"""
-        <div class="z-topbar">
-          <div class="z-brand">
-            <span class="z-logo-mark">🚲</span>
-            <span class="z-brand-name">CycleSense</span>
-            <span class="z-brand-sub">· Hourly City-Wide Bike-Share Demand Forecasting</span>
+        <header class="cs-header">
+          <div>
+            <h1 class="cs-title">CycleSense — Hourly Bicycle Demand Forecasting</h1>
+            <p class="cs-meta-line">
+              Model: <strong>{metadata['winner_model']}</strong> · Pipeline v1.0 (scikit-learn {sk_ver}) ·
+              Data: Capital Bikeshare Washington, D.C. ({audit['date_ranges']['train_start'][:10]} to {audit['date_ranges']['train_end'][:10]})
+            </p>
           </div>
-          <div class="z-top-pills">
-            <span class="z-pill z-pill-dark">Model: {metadata['winner_model']}</span>
-            <span class="z-pill z-pill-blue">Pipeline v1.0 · scikit-learn {sk_ver}</span>
-            <span class="z-pill z-pill-green">Capital Bikeshare D.C. ({audit['date_ranges']['train_start'][:10]} – {audit['date_ranges']['train_end'][:10]})</span>
+          <div class="cs-partition-bar">
+            <span class="cs-tag">Train: {prim['train_rows']:,} hrs (Days 1–14)</span>
+            <span class="cs-tag cs-tag-selected">Validation: {prim['val_rows']:,} hrs (Days 15–19)</span>
+            <span class="cs-tag cs-tag-prediction">Test: {metadata['test_prediction_rows']:,} hrs (Labels Hidden)</span>
           </div>
-        </div>
-
-        <div class="z-subbar">
-          <div class="z-overview-title">
-            <h1 class="z-overview-h1">Model &amp; Demand Overview</h1>
-            <span class="z-version-chip">🔗 Leakage-Safe Pipeline · Final Refit {metadata['final_training_rows']:,} hrs</span>
-          </div>
-          <div class="z-date-strip">
-            <span class="z-date-chip">Train: {prim['train_rows']:,} hrs (Days 1–14)</span>
-            <span>compared to</span>
-            <span class="z-date-chip">Validation: {prim['val_rows']:,} hrs (Days 15–19)</span>
-            <span class="z-date-chip">Test Horizon: {metadata['test_prediction_rows']:,} hrs (Labels Hidden)</span>
-          </div>
-        </div>
+        </header>
         """
     )
 
 
-def render_sidebar(metadata: dict[str, Any], audit: dict[str, Any]) -> None:
-    """Compact optional sidebar with leakage & scope guardrails."""
-    with st.sidebar:
-        st.markdown("#### Governance & Scope")
-        st.info(
-            f"**Selected Model:** {metadata['winner_model']}\n\n"
-            f"**Artifact:** `models/cyclesense_pipeline.joblib`\n\n"
-            f"**Final Refit:** All {metadata['final_training_rows']:,} labelled hours"
-        )
-        st.caption(
-            "• City-wide hourly rental count (`count`) only — no station IDs.\n"
-            "• `casual` & `registered` excluded to prevent target leakage.\n"
-            "• `test.csv` labels are hidden; evaluation metrics come strictly from held-out validation splits.\n"
-            f"• Weather code 4 has only {audit['weather_counts']['train'].get('4', 1)} training row."
-        )
-
-
 def render_command_center(data: dict[str, Any]) -> None:
-    """Section 1: High-rigor ML summary, Actual-vs-Predicted Hourly Uncertainty Chart, Overfitting & Governance."""
+    """Section 1: Key validation metrics, Actual-vs-Predicted Hourly Profile, Overfitting & Provenance."""
     val_preds_df: pd.DataFrame = data["val_preds_df"]
     test_forecast_df: pd.DataFrame = data["test_forecast_df"]
     comp_df: pd.DataFrame = data["comparison_df"]
@@ -854,98 +549,65 @@ def render_command_center(data: dict[str, Any]) -> None:
         / float(time_base_row["val_rmsle"])
     ) * 100.0
 
-    # Tier 1: 4 Contextual KPI Cards with Zentra Striped Progress Bars
-    bar_rmsle_pct = max(12, min(100, int(round(100 - (val_rmsle / 1.52) * 100))))
-    bar_mae_pct = max(12, min(100, int(round(100 - (prim_split["winner_val_mae"] / 142.9) * 100))))
-    bar_gap_pct = max(12, min(100, int(round((1 - (gen_gap / 0.25)) * 100))))
-    bar_chrono_pct = max(12, min(100, int(round(100 - (chrono_split["winner_val_rmsle"] / 1.36) * 100))))
-
+    # Tier 1: 4 Contextual KPI Cells
     render_html(
         f"""
-        <div class="z-kpi-grid">
-          <div class="z-kpi-card">
-            <div class="z-kpi-head">
-              <span class="z-kpi-title">Validation RMSLE (Primary Metric)</span>
-              <span class="z-kpi-delta">▼ -{rmsle_impr_pct:.1f}% vs Base</span>
-            </div>
-            <div class="z-kpi-val-row">
-              <span class="z-kpi-val">{val_rmsle:.4f}</span>
-              <span class="z-kpi-unit">log error</span>
-            </div>
-            <div class="z-kpi-ci">95% Bootstrap CI: [{cis['rmsle'][0]:.4f}, {cis['rmsle'][1]:.4f}]</div>
-            <div class="z-stripe-track"><div class="z-stripe-fill z-stripe-green" style="width:{bar_rmsle_pct}%;"></div></div>
-            <div class="z-kpi-desc">
-              Held-out Days 15–19 (n={prim_split['val_rows']:,} hrs). Outperforms Hour×WorkingDay baseline ({float(time_base_row['val_rmsle']):.4f}).
+        <div class="cs-kpi-row">
+          <div class="cs-kpi-cell">
+            <div class="cs-kpi-label">Validation RMSLE (Primary Metric)</div>
+            <div class="cs-kpi-value">{val_rmsle:.4f}</div>
+            <div class="cs-kpi-ci">95% Bootstrap CI: [{cis['rmsle'][0]:.4f}, {cis['rmsle'][1]:.4f}]</div>
+            <div class="cs-kpi-note">
+              Days 15–19 held-out split (n={prim_split['val_rows']:,}). {rmsle_impr_pct:.1f}% lower log error than Hour×WorkingDay baseline ({float(time_base_row['val_rmsle']):.4f}).
             </div>
           </div>
 
-          <div class="z-kpi-card">
-            <div class="z-kpi-head">
-              <span class="z-kpi-title">Mean Absolute Error (MAE / RMSE)</span>
-              <span class="z-kpi-delta z-kpi-delta-blue">0 Neg Preds</span>
-            </div>
-            <div class="z-kpi-val-row">
-              <span class="z-kpi-val">{prim_split['winner_val_mae']:.2f}</span>
-              <span class="z-kpi-unit">bikes / hr</span>
-            </div>
-            <div class="z-kpi-ci">MAE 95% CI: [{cis['mae'][0]:.2f}, {cis['mae'][1]:.2f}] · RMSE: {prim_split['winner_val_rmse']:.2f}</div>
-            <div class="z-stripe-track"><div class="z-stripe-fill z-stripe-blue" style="width:{bar_mae_pct}%;"></div></div>
-            <div class="z-kpi-desc">
-              Average forecast deviation ±{prim_split['winner_val_mae']:.1f} bikes/hr on Days 15–19 (RMSE 95% CI: [{cis['rmse'][0]:.1f}, {cis['rmse'][1]:.1f}]).
+          <div class="cs-kpi-cell">
+            <div class="cs-kpi-label">Mean Absolute Error (MAE) &amp; RMSE</div>
+            <div class="cs-kpi-value">{prim_split['winner_val_mae']:.2f} bikes/hr</div>
+            <div class="cs-kpi-ci">MAE 95% CI: [{cis['mae'][0]:.2f}, {cis['mae'][1]:.2f}] · RMSE: {prim_split['winner_val_rmse']:.2f}</div>
+            <div class="cs-kpi-note">
+              RMSE 95% CI: [{cis['rmse'][0]:.1f}, {cis['rmse'][1]:.1f}] bikes/hr. Zero negative predictions prior to clipping.
             </div>
           </div>
 
-          <div class="z-kpi-card">
-            <div class="z-kpi-head">
-              <span class="z-kpi-title">Overfitting Check (Train vs. Val Gap)</span>
-              <span class="z-kpi-delta">Balanced Fit</span>
-            </div>
-            <div class="z-kpi-val-row">
-              <span class="z-kpi-val">+{gen_gap:.4f}</span>
-              <span class="z-kpi-unit">RMSLE gap</span>
-            </div>
-            <div class="z-kpi-ci">Train: {train_rmsle:.4f} → Validation: {val_rmsle:.4f}</div>
-            <div class="z-stripe-track"><div class="z-stripe-fill z-stripe-magenta" style="width:{bar_gap_pct}%;"></div></div>
-            <div class="z-kpi-desc">
-              Tighter generalization than Random Forest (+{rf_gap:.4f}; train 0.1554 vs. val 0.3235) and avoids Linear underfitting (0.8155).
+          <div class="cs-kpi-cell">
+            <div class="cs-kpi-label">Generalization Gap (Val − Train RMSLE)</div>
+            <div class="cs-kpi-value">+{gen_gap:.4f}</div>
+            <div class="cs-kpi-ci">Train: {train_rmsle:.4f} → Validation: {val_rmsle:.4f}</div>
+            <div class="cs-kpi-note">
+              Lower variance than Random Forest (+{rf_gap:.4f} gap; train 0.1554, val 0.3235); avoids Linear underfitting (0.8155).
             </div>
           </div>
 
-          <div class="z-kpi-card">
-            <div class="z-kpi-head">
-              <span class="z-kpi-title">Chronological Stability &amp; Test Horizon</span>
-              <span class="z-kpi-delta z-kpi-delta-blue">#1 Future Split</span>
-            </div>
-            <div class="z-kpi-val-row">
-              <span class="z-kpi-val">{chrono_split['winner_val_rmsle']:.4f}</span>
-              <span class="z-kpi-unit">future RMSLE</span>
-            </div>
-            <div class="z-kpi-ci">Jul–Dec 2012 Holdout (n={chrono_split['val_rows']:,} hrs)</div>
-            <div class="z-stripe-track"><div class="z-stripe-fill z-stripe-amber" style="width:{bar_chrono_pct}%;"></div></div>
-            <div class="z-kpi-desc">
-              Remains #1 forward in time (MAE {chrono_split['winner_val_mae']:.1f}). Final pipeline refit on {metadata['final_training_rows']:,} rows for {metadata['test_prediction_rows']:,} test hours.
+          <div class="cs-kpi-cell">
+            <div class="cs-kpi-label">Chronological Holdout &amp; Test Horizon</div>
+            <div class="cs-kpi-value">{chrono_split['winner_val_rmsle']:.4f} RMSLE</div>
+            <div class="cs-kpi-ci">Jul–Dec 2012 Holdout (n={chrono_split['val_rows']:,} hrs)</div>
+            <div class="cs-kpi-note">
+              MAE {chrono_split['winner_val_mae']:.1f} bikes/hr forward in time. Final pipeline refit on all {metadata['final_training_rows']:,} rows for {metadata['test_prediction_rows']:,} test hours.
             </div>
           </div>
         </div>
         """
     )
 
-    # Tier 2: Hero Analytical Chart — Actual vs Predicted Hourly Demand with Uncertainty & Day-Type Comparison
+    # Tier 2: Primary Analytical Chart — Actual vs Predicted Hourly Profile
     with st.container(border=True):
         render_html(
             """
-            <h3 class="z-card-title">Held-Out Validation: Actual vs. Predicted Hourly Demand &amp; Forecast Uncertainty</h3>
-            <p class="z-card-sub">
-              Side-by-side comparison across <strong>Working Days (n = 1,900 hrs)</strong> and <strong>Non-Working Days (n = 960 hrs)</strong> on held-out Days 15–19 of each month
-              (<strong>2011-01-15 to 2012-12-19</strong>, n = 2,860 validation hours). Optionally overlay the unlabelled out-of-sample test forecast horizon (Days 20–end, n = 6,493 hrs).
+            <h2 class="cs-section-title">Actual vs. Predicted Hourly Demand Profile (Held-Out Validation &amp; Test Horizon)</h2>
+            <p class="cs-section-caption">
+              Comparison of observed actuals and Gradient Boosting predictions across <strong>Working Days (n = 1,900 hrs)</strong> and
+              <strong>Non-Working Days (n = 960 hrs)</strong> during Days 15–19 of each month (2011-01-15 to 2012-12-19, n = 2,860 validation hours).
             </p>
             """
         )
 
-        ctrl_1, ctrl_2 = st.columns([1.4, 1.0])
+        ctrl_1, ctrl_2 = st.columns([1.35, 1.0])
         with ctrl_1:
             band_mode = st.radio(
-                "Uncertainty Interval Displayed Around Predicted Demand:",
+                "Forecast Uncertainty Interval:",
                 options=[
                     "95% Confidence Interval of Hourly Mean (±1.96 × SE)",
                     "80% Individual-Hour Empirical Prediction Band (P10–P90 Residuals)",
@@ -955,7 +617,7 @@ def render_command_center(data: dict[str, Any]) -> None:
             )
         with ctrl_2:
             show_test_horizon = st.checkbox(
-                "Overlay Out-of-Sample Test Forecast Horizon (Days 20–End, n = 6,493 unlabelled hrs)",
+                "Overlay Out-of-Sample Test Forecast (Days 20–End, n = 6,493 unlabelled hrs)",
                 value=True,
                 key="cc_show_test_horizon",
             )
@@ -1017,7 +679,7 @@ def render_command_center(data: dict[str, Any]) -> None:
         band_label = (
             "95% CI of Mean Forecast"
             if "95% Confidence" in band_mode
-            else "80% Empirical Prediction Band"
+            else "80% Empirical Residual Band"
         )
 
         for col_idx, (summary_df, test_df_hr, show_leg) in enumerate(
@@ -1033,7 +695,7 @@ def render_command_center(data: dict[str, Any]) -> None:
                     x=hrs + hrs[::-1],
                     y=summary_df["band_high"].tolist() + summary_df["band_low"].tolist()[::-1],
                     fill="toself",
-                    fillcolor="rgba(37, 99, 235, 0.16)",
+                    fillcolor=COLOR_UNCERTAINTY_FILL,
                     line=dict(color="rgba(255,255,255,0)"),
                     hoverinfo="skip",
                     name=band_label,
@@ -1048,8 +710,8 @@ def render_command_center(data: dict[str, Any]) -> None:
                     y=summary_df["actual_mean"],
                     mode="lines+markers",
                     name="Actual Demand (Validation Days 15–19)",
-                    line=dict(color="#111827", width=2.8),
-                    marker=dict(size=6, color="#111827"),
+                    line=dict(color=COLOR_ACTUAL, width=2.5),
+                    marker=dict(size=5.5, color=COLOR_ACTUAL),
                     hovertemplate="Hour %{x:02d}:00<br>Actual Mean: %{y:.1f} bikes/hr<extra></extra>",
                     showlegend=show_leg,
                 ),
@@ -1062,8 +724,8 @@ def render_command_center(data: dict[str, Any]) -> None:
                     y=summary_df["pred_mean"],
                     mode="lines+markers",
                     name="Predicted Demand (Gradient Boosting)",
-                    line=dict(color="#2563eb", width=2.6, dash="dash"),
-                    marker=dict(size=6, symbol="diamond", color="#2563eb"),
+                    line=dict(color=COLOR_PREDICTION, width=2.4, dash="dash"),
+                    marker=dict(size=5.5, symbol="diamond", color=COLOR_PREDICTION),
                     hovertemplate="Hour %{x:02d}:00<br>Predicted Mean: %{y:.1f} bikes/hr<extra></extra>",
                     showlegend=show_leg,
                 ),
@@ -1076,8 +738,8 @@ def render_command_center(data: dict[str, Any]) -> None:
                         x=test_df_hr["hour"],
                         y=test_df_hr["count"],
                         mode="lines",
-                        name="Out-of-Sample Test Forecast (Days 20–End, Unlabelled)",
-                        line=dict(color="#db2777", width=2.1, dash="dot"),
+                        name="Test Horizon Forecast (Days 20–End, Unlabelled)",
+                        line=dict(color=COLOR_TEST_FORECAST, width=1.8, dash="dot"),
                         hovertemplate="Hour %{x:02d}:00<br>Test Forecast Mean: %{y:.1f} bikes/hr<extra></extra>",
                         showlegend=show_leg,
                     ),
@@ -1089,101 +751,80 @@ def render_command_center(data: dict[str, Any]) -> None:
         w_17 = work_val_summary.loc[work_val_summary["hour"] == 17].iloc[0]
         nw_13 = nonwork_val_summary.loc[nonwork_val_summary["hour"] == 13].iloc[0]
 
-        fig_main.add_annotation(
-            x=8,
-            y=float(w_8["actual_mean"]),
-            text=f"Morning Peak (8 AM)<br>Act {w_8['actual_mean']:.0f} vs Pred {w_8['pred_mean']:.0f}",
-            showarrow=True,
-            arrowhead=2,
-            ax=-36,
-            ay=-44,
-            bgcolor="rgba(255,255,255,0.95)",
-            bordercolor="#bfdbfe",
-            font=dict(size=11.5, color="#111827"),
-            row=1,
-            col=1,
-        )
-        fig_main.add_annotation(
-            x=17,
-            y=float(w_17["actual_mean"]),
-            text=f"Evening Peak (5 PM)<br>Act {w_17['actual_mean']:.0f} vs Pred {w_17['pred_mean']:.0f}",
-            showarrow=True,
-            arrowhead=2,
-            ax=22,
-            ay=-44,
-            bgcolor="rgba(255,255,255,0.95)",
-            bordercolor="#bfdbfe",
-            font=dict(size=11.5, color="#111827"),
-            row=1,
-            col=1,
-        )
-        fig_main.add_annotation(
-            x=13,
-            y=float(nw_13["actual_mean"]),
-            text=f"Afternoon Leisure Peak (1 PM)<br>Act {nw_13['actual_mean']:.0f} vs Pred {nw_13['pred_mean']:.0f}",
-            showarrow=True,
-            arrowhead=2,
-            ax=0,
-            ay=-48,
-            bgcolor="rgba(255,255,255,0.95)",
-            bordercolor="#fbcfe8",
-            font=dict(size=11.5, color="#111827"),
-            row=1,
-            col=2,
-        )
+        for x_val, y_val, label, ax_off, col_num in [
+            (
+                8,
+                float(w_8["actual_mean"]),
+                f"08:00 Peak · Act {w_8['actual_mean']:.0f} | Pred {w_8['pred_mean']:.0f}",
+                -32,
+                1,
+            ),
+            (
+                17,
+                float(w_17["actual_mean"]),
+                f"17:00 Peak · Act {w_17['actual_mean']:.0f} | Pred {w_17['pred_mean']:.0f}",
+                18,
+                1,
+            ),
+            (
+                13,
+                float(nw_13["actual_mean"]),
+                f"13:00 Peak · Act {nw_13['actual_mean']:.0f} | Pred {nw_13['pred_mean']:.0f}",
+                0,
+                2,
+            ),
+        ]:
+            fig_main.add_annotation(
+                x=x_val,
+                y=y_val,
+                text=label,
+                showarrow=True,
+                arrowhead=2,
+                arrowcolor="#475569",
+                ax=ax_off,
+                ay=-40,
+                bgcolor="#ffffff",
+                bordercolor="#cbd5e1",
+                font=dict(size=11.5, color="#0f172a"),
+                row=1,
+                col=col_num,
+            )
 
         max_y_plot = max(
             float(work_val_summary["band_high"].max()),
             float(work_val_summary["actual_mean"].max()),
             float(nonwork_val_summary["band_high"].max()),
         )
-        fig_main.update_xaxes(
-            title_text="Hour of Day (00:00 – 23:00)", dtick=2, row=1, col=1
-        )
-        fig_main.update_xaxes(
-            title_text="Hour of Day (00:00 – 23:00)", dtick=2, row=1, col=2
-        )
+        fig_main.update_xaxes(title_text="Hour of Day (00:00 – 23:00)", dtick=2, row=1, col=1)
+        fig_main.update_xaxes(title_text="Hour of Day (00:00 – 23:00)", dtick=2, row=1, col=2)
         fig_main.update_yaxes(
             title_text="Mean Hourly Bike Rentals (bikes / hour)",
             range=[0, max_y_plot * 1.18],
             row=1,
             col=1,
         )
-        apply_zentra_plotly_theme(fig_main, height=475)
+        apply_plotly_standards(fig_main, height=460)
         fig_main.update_layout(
-            margin=dict(l=54, r=24, t=92, b=54),
-            legend=dict(
-                orientation="h",
-                yanchor="bottom",
-                y=1.10,
-                xanchor="center",
-                x=0.5,
-            ),
+            margin=dict(l=54, r=24, t=92, b=52),
+            legend=dict(orientation="h", yanchor="bottom", y=1.10, xanchor="center", x=0.5),
         )
         st.plotly_chart(fig_main, use_container_width=True)
 
-        render_html(
-            """
-            <div class="z-frosted-footer">
-              <strong>✨ Analytical Takeaway:</strong> Solid charcoal curves trace observed actual rentals on held-out Days 15–19 (2011–2012), while dashed cobalt curves and shaded uncertainty ribbons show Gradient Boosting predictions.
-              Working days peak sharply at <span class="z-inline-tag">/08:00 Peak (500 act / 471 pred)</span> and <span class="z-inline-tag">/17:00 Peak (534 act / 520 pred)</span>,
-              whereas non-working days curve smoothly around <span class="z-inline-tag z-inline-tag-blue">/13:00 Leisure (388 act / 368 pred)</span>.
-              Magenta dotted lines show mean forecasts across the <span class="z-inline-tag z-inline-tag-blue">/6,493 Unlabelled Test Hours (Days 20–End)</span>.
-            </div>
-            """
+        st.caption(
+            "Solid black: observed validation actuals (Days 15–19). Dashed blue with shaded band: Gradient Boosting predictions and selected uncertainty interval. "
+            "Dotted blue: mean forecast across the 6,493 unlabelled test hours (Days 20–end)."
         )
 
-    # Tier 3: Two Balanced Analytical & Governance Cards
-    col_l, col_r = st.columns([1.15, 1.0], gap="medium")
+    # Tier 3: Overfitting Diagnostic & Model Governance
+    col_l, col_r = st.columns([1.1, 1.0], gap="medium")
 
     with col_l:
         with st.container(border=True):
             render_html(
                 """
-                <h3 class="z-card-title">Model Selection &amp; Overfitting / Underfitting Diagnostic</h3>
-                <p class="z-card-sub">
-                  Comparison of <strong>Training RMSLE</strong> vs. <strong>Held-Out Validation RMSLE</strong> across both baselines and all five regression algorithms.
-                  Large gaps indicate overfitting; high error on both indicates underfitting.
+                <h2 class="cs-section-title">Overfitting / Underfitting Diagnostic (Train vs. Validation RMSLE)</h2>
+                <p class="cs-section-caption">
+                  In-sample training error compared against held-out validation error across baselines and all five candidate algorithms.
                 </p>
                 """
             )
@@ -1216,6 +857,13 @@ def render_command_center(data: dict[str, Any]) -> None:
                 "val_rmsle", ascending=True
             )
 
+            val_bar_colors = [
+                COLOR_SELECTED
+                if m == metadata["winner_model"]
+                else (COLOR_BASELINE if f == "Baseline" else COLOR_PREDICTION)
+                for m, f in zip(sub_diag["model"], sub_diag["family"])
+            ]
+
             fig_ov = go.Figure()
             fig_ov.add_trace(
                 go.Bar(
@@ -1223,7 +871,7 @@ def render_command_center(data: dict[str, Any]) -> None:
                     x=sub_diag["train_rmsle"],
                     name="Train RMSLE (In-Sample)",
                     orientation="h",
-                    marker_color="#cbd5e1",
+                    marker_color=COLOR_TRAIN_BAR,
                     hovertemplate="%{y}<br>Train RMSLE: %{x:.4f}<extra></extra>",
                 )
             )
@@ -1233,10 +881,7 @@ def render_command_center(data: dict[str, Any]) -> None:
                     x=sub_diag["val_rmsle"],
                     name="Validation RMSLE (Held-Out)",
                     orientation="h",
-                    marker_color=[
-                        "#16a34a" if m == metadata["winner_model"] else "#2563eb"
-                        for m in sub_diag["model"]
-                    ],
+                    marker_color=val_bar_colors,
                     text=[f"{v:.4f}" for v in sub_diag["val_rmsle"]],
                     textposition="outside",
                     hovertemplate="%{y}<br>Validation RMSLE: %{x:.4f}<extra></extra>",
@@ -1247,7 +892,7 @@ def render_command_center(data: dict[str, Any]) -> None:
                 title_text="RMSLE (Lower is Better)",
                 range=[0, float(sub_diag["val_rmsle"].max()) * 1.18],
             )
-            apply_zentra_plotly_theme(fig_ov, height=405)
+            apply_plotly_standards(fig_ov, height=400)
             fig_ov.update_layout(
                 barmode="group",
                 margin=dict(l=12, r=36, t=42, b=42),
@@ -1259,40 +904,38 @@ def render_command_center(data: dict[str, Any]) -> None:
         with st.container(border=True):
             render_html(
                 f"""
-                <h3 class="z-card-title">Model Provenance, Data Splits &amp; Selection Justification</h3>
-                <div class="z-glass-insight-box">
-                  <div style="font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#1e40af;margin-bottom:0.2rem;">💡 Selection Insight</div>
-                  <div style="font-size:1.25rem;font-weight:800;color:#111827;margin-bottom:0.2rem;">
-                    Gradient Boosting (Log Target) — 0.3060 RMSLE
-                  </div>
-                  <div style="font-size:0.86rem;color:#1f2937;line-height:1.45;">
-                    Outperforms the Hour×WorkingDay baseline by <strong>{rmsle_impr_pct:.1f}%</strong> (95% CI [{cis['rmsle'][0]:.4f}, {cis['rmsle'][1]:.4f}]) and holds #1 rank forward in time ({chrono_split['winner_val_rmsle']:.4f} RMSLE) with zero negative predictions.
-                  </div>
-                </div>
-                <table class="z-gov-table">
+                <h2 class="cs-section-title">Model Provenance, Data Partitions &amp; Selection Rationale</h2>
+                <p class="cs-section-caption">
+                  Exact specification of training/validation/test separation, baselines, and selection criteria.
+                </p>
+                <table class="cs-gov-table">
                   <tr>
                     <th>Selected Model &amp; Version</th>
-                    <td><strong>GradientBoostingRegressor</strong> with <code>log1p(count)</code> target transform (<code>TransformedTargetRegressor</code>), 300 trees, depth 5, lr 0.05 · Pipeline <strong>v1.0</strong> (<code>scikit-learn 1.6.1</code>).</td>
+                    <td><strong>GradientBoostingRegressor</strong> with <code>log1p(count)</code> target transform (300 trees, depth 5, lr 0.05) · Pipeline v1.0 (<code>scikit-learn 1.6.1</code>).</td>
                   </tr>
                   <tr>
-                    <th>Training Dataset</th>
-                    <td><code>data/train.csv</code> · {audit['shapes']['train'][0]:,} labelled hours ({audit['date_ranges']['train_start'][:10]} to {audit['date_ranges']['train_end'][:10]}). Primary validation trained on Days 1–14 (<strong>{prim_split['train_rows']:,} hrs</strong>); final model refit on all {metadata['final_training_rows']:,} hrs.</td>
+                    <th>Training Partition</th>
+                    <td><code>data/train.csv</code> ({audit['shapes']['train'][0]:,} labelled hrs, {audit['date_ranges']['train_start'][:10]} to {audit['date_ranges']['train_end'][:10]}). Primary fit on Days 1–14 (<strong>{prim_split['train_rows']:,} hrs</strong>); final production model refit on all {metadata['final_training_rows']:,} hrs.</td>
                   </tr>
                   <tr>
-                    <th>Validation Datasets</th>
-                    <td><strong>Primary:</strong> Days 15–19 of each month (<strong>{prim_split['val_rows']:,} hrs</strong>).<br/><strong>Chronological:</strong> Jul–Dec 2012 holdout (<strong>{chrono_split['val_rows']:,} hrs</strong>) trained on Jan 2011–Jun 2012 (8,151 hrs).</td>
+                    <th>Validation Partitions</th>
+                    <td><strong>Primary:</strong> Days 15–19 of each month (<strong>{prim_split['val_rows']:,} hrs</strong>).<br/><strong>Chronological:</strong> Jul–Dec 2012 (<strong>{chrono_split['val_rows']:,} hrs</strong>) trained on Jan 2011–Jun 2012 (8,151 hrs).</td>
                   </tr>
                   <tr>
-                    <th>Test Dataset (Hidden)</th>
-                    <td><code>data/test.csv</code> · Days 20–month-end (<strong>{metadata['test_prediction_rows']:,} hrs</strong>). Ground-truth labels are hidden; used strictly for out-of-sample submission forecasts (mean {metadata['test_prediction_summary']['mean']:.1f}, range {metadata['test_prediction_summary']['min']:.1f}–{metadata['test_prediction_summary']['max']:.1f}).</td>
+                    <th>Test Dataset (Unlabelled)</th>
+                    <td><code>data/test.csv</code> (Days 20–end, <strong>{metadata['test_prediction_rows']:,} hrs</strong>). Ground-truth labels hidden; used solely for out-of-sample submission forecasts (mean {metadata['test_prediction_summary']['mean']:.1f}, range {metadata['test_prediction_summary']['min']:.1f}–{metadata['test_prediction_summary']['max']:.1f}).</td>
                   </tr>
                   <tr>
                     <th>Baseline Definitions</th>
-                    <td><strong>Time-Aware Baseline:</strong> Historical training mean grouped by <code>(hour, workingday)</code> (Val RMSLE <strong>0.5738</strong>, MAE 70.84).<br/><strong>Global Mean Baseline:</strong> Constant training mean (Val RMSLE 1.5237, MAE 142.90).</td>
+                    <td><strong>Time-Aware Baseline:</strong> Training mean by <code>(hour, workingday)</code> (Val RMSLE 0.5738, MAE 70.84).<br/><strong>Global Mean Baseline:</strong> Constant training mean (Val RMSLE 1.5237, MAE 142.90).</td>
+                  </tr>
+                  <tr>
+                    <th>Selection Justification</th>
+                    <td>Ranked #1 on RMSLE (0.3060, 95% CI [{cis['rmsle'][0]:.4f}, {cis['rmsle'][1]:.4f}]), MAE (28.15), RMSE (46.32), and Chronological RMSLE (0.3275), with 0 negative predictions and lower overfitting than Random Forest.</td>
                   </tr>
                   <tr>
                     <th>Leakage Controls</th>
-                    <td><code>casual</code>, <code>registered</code>, and <code>count</code> are strictly excluded from predictors <code>X</code>. Preprocessors fit exclusively on training partitions.</td>
+                    <td><code>casual</code>, <code>registered</code>, and <code>count</code> excluded from predictors <code>X</code>. Preprocessors fit exclusively on training partitions.</td>
                   </tr>
                 </table>
                 """
@@ -1304,8 +947,8 @@ def render_demand_explorer(train_df: pd.DataFrame) -> None:
     with st.container(border=True):
         render_html(
             """
-            <h3 class="z-card-title">Historical Demand Explorer (Capital Bikeshare Training Data, 2011–2012, n = 10,886 hrs)</h3>
-            <p class="z-card-sub">Filter historical hourly observations across year, season, weather condition, and day type.</p>
+            <h2 class="cs-section-title">Historical Demand Explorer (Capital Bikeshare Training Data, 2011–2012, n = 10,886 hrs)</h2>
+            <p class="cs-section-caption">Filter historical hourly observations by year, season, weather category, and day type.</p>
             """
         )
         c1, c2, c3, c4 = st.columns(4)
@@ -1361,12 +1004,12 @@ def render_demand_explorer(train_df: pd.DataFrame) -> None:
                 y="count",
                 color="Year",
                 barmode="group",
-                color_discrete_map={"2011": "#cbd5e1", "2012": "#2563eb"},
+                color_discrete_map={"2011": COLOR_TRAIN_BAR, "2012": COLOR_ACTUAL},
                 category_orders={"Month": list(month_names.values())},
                 labels={"count": "Mean Hourly Rentals (bikes / hour)"},
-                title="Monthly Mean Demand by Year (2011 vs. 2012 Ridership Growth)",
+                title="Monthly Mean Observed Demand by Year (2011 vs. 2012)",
             )
-            apply_zentra_plotly_theme(fig_month, height=360)
+            apply_plotly_standards(fig_month, height=350)
             st.plotly_chart(fig_month, use_container_width=True)
 
     with col_right:
@@ -1376,6 +1019,12 @@ def render_demand_explorer(train_df: pd.DataFrame) -> None:
                 .agg(mean_count="mean", records="count")
                 .sort_values("weather")
             )
+            w_color_map = {
+                WEATHER_LABELS[1]: COLOR_ACTUAL,
+                WEATHER_LABELS[2]: COLOR_BASELINE,
+                WEATHER_LABELS[3]: COLOR_WARNING,
+                WEATHER_LABELS[4]: COLOR_ERROR,
+            }
             fig_w = px.bar(
                 w_df,
                 x="weather_label",
@@ -1384,16 +1033,16 @@ def render_demand_explorer(train_df: pd.DataFrame) -> None:
                     lambda r: f"{r['mean_count']:.1f} (n={int(r['records'])})", axis=1
                 ),
                 color="weather_label",
-                color_discrete_sequence=["#16a34a", "#2563eb", "#db2777", "#d97706"],
+                color_discrete_map=w_color_map,
                 labels={
                     "weather_label": "Weather Condition Category",
                     "mean_count": "Mean Hourly Rentals (bikes / hour)",
                 },
-                title="Mean Demand by Weather Category (with Sample Sizes)",
+                title="Mean Observed Demand by Weather Category (with Sample Sizes)",
             )
             fig_w.update_traces(textposition="outside", showlegend=False)
             fig_w.update_yaxes(range=[0, max(w_df["mean_count"].max() * 1.24, 50)])
-            apply_zentra_plotly_theme(fig_w, height=360)
+            apply_plotly_standards(fig_w, height=350)
             st.plotly_chart(fig_w, use_container_width=True)
 
     with st.container(border=True):
@@ -1418,7 +1067,7 @@ def render_demand_explorer(train_df: pd.DataFrame) -> None:
             title="Weekday vs. Weekend Hourly Demand Heatmap (Mean Rentals per Hour)",
         )
         fig_heat.update_xaxes(dtick=1)
-        apply_zentra_plotly_theme(fig_heat, height=360)
+        apply_plotly_standards(fig_heat, height=350)
         st.plotly_chart(fig_heat, use_container_width=True)
 
     col_b1, col_b2 = st.columns(2, gap="medium")
@@ -1430,19 +1079,19 @@ def render_demand_explorer(train_df: pd.DataFrame) -> None:
                 x="temp",
                 y="count",
                 color="day_type",
-                opacity=0.5,
+                opacity=0.48,
                 color_discrete_map={
-                    "Working Day": "#2563eb",
-                    "Non-Working Day": "#16a34a",
+                    "Working Day": COLOR_ACTUAL,
+                    "Non-Working Day": COLOR_BASELINE,
                 },
                 labels={
                     "temp": "Ambient Temperature (°C)",
-                    "count": "Hourly Rentals (bikes / hour)",
+                    "count": "Observed Hourly Rentals (bikes / hour)",
                     "day_type": "Day Type",
                 },
-                title="Temperature vs. Hourly Rentals (Sampled Historical Hours)",
+                title="Temperature vs. Observed Hourly Rentals (Sampled Records)",
             )
-            apply_zentra_plotly_theme(fig_temp, height=340)
+            apply_plotly_standards(fig_temp, height=330)
             st.plotly_chart(fig_temp, use_container_width=True)
 
     with col_b2:
@@ -1453,16 +1102,21 @@ def render_demand_explorer(train_df: pd.DataFrame) -> None:
                 x="humidity",
                 y="count",
                 color="weather_label",
-                opacity=0.5,
-                color_discrete_sequence=["#16a34a", "#2563eb", "#db2777", "#d97706"],
+                opacity=0.48,
+                color_discrete_map={
+                    WEATHER_LABELS[1]: COLOR_ACTUAL,
+                    WEATHER_LABELS[2]: COLOR_BASELINE,
+                    WEATHER_LABELS[3]: COLOR_WARNING,
+                    WEATHER_LABELS[4]: COLOR_ERROR,
+                },
                 labels={
                     "humidity": "Relative Humidity (%)",
-                    "count": "Hourly Rentals (bikes / hour)",
+                    "count": "Observed Hourly Rentals (bikes / hour)",
                     "weather_label": "Weather Category",
                 },
-                title="Humidity vs. Hourly Rentals (Sampled Historical Hours)",
+                title="Humidity vs. Observed Hourly Rentals (Sampled Records)",
             )
-            apply_zentra_plotly_theme(fig_hum, height=340)
+            apply_plotly_standards(fig_hum, height=330)
             st.plotly_chart(fig_hum, use_container_width=True)
 
 
@@ -1473,22 +1127,22 @@ def render_prediction_studio(pipeline, data: dict[str, Any]) -> None:
 
     render_html(
         """
-        <div class="z-frosted-footer" style="margin-top:0;margin-bottom:0.95rem;">
-          <strong>What-If Prediction Studio (User-Controlled Conditions):</strong> Estimates city-wide hourly rentals using our saved
-          <span class="z-inline-tag z-inline-tag-blue">Gradient Boosting (Log Target) v1.0</span> pipeline for the conditions you enter below.
-          Shaded uncertainty reflects the empirical 10th–90th percentile residual range observed on held-out validation data. Not a live weather feed.
+        <div class="cs-note-bar" style="margin-top:0;margin-bottom:0.9rem;">
+          <strong>What-If Prediction Studio:</strong> Estimates city-wide hourly rentals using the saved
+          <strong>Gradient Boosting (Log Target) v1.0</strong> pipeline for user-entered conditions.
+          Shaded intervals reflect the empirical 10th–90th percentile residual range on held-out validation hours. Not a live weather feed.
         </div>
         """
     )
 
-    left_col, right_col = st.columns([1.05, 1.05], gap="medium")
+    left_col, right_col = st.columns([1.0, 1.1], gap="medium")
 
     with left_col:
         with st.container(border=True):
             render_html(
                 """
-                <h3 class="z-card-title">Scenario Parameters</h3>
-                <p class="z-card-sub">Specify calendar timing and pre-hour weather conditions.</p>
+                <h2 class="cs-section-title">Scenario Inputs</h2>
+                <p class="cs-section-caption">Configure date, hour, day type, and pre-hour weather conditions.</p>
                 """
             )
             d_col, h_col = st.columns(2)
@@ -1514,7 +1168,7 @@ def render_prediction_studio(pipeline, data: dict[str, Any]) -> None:
                 workingday_override = st.checkbox(
                     "Working Day",
                     value=bool(auto_workday),
-                    help="Auto-set from weekday/holiday; toggle to test custom day types.",
+                    help="Auto-set from weekday/holiday; toggle to simulate either case.",
                     key="ps_workingday",
                 )
             with w_col3:
@@ -1535,8 +1189,8 @@ def render_prediction_studio(pipeline, data: dict[str, Any]) -> None:
                 key="ps_weather",
             )
             if weather_code == 4:
-                st.info(
-                    "Caution: Weather category 4 has only 1 historical training record (n=1). Treat this estimate cautiously."
+                st.warning(
+                    "Weather category 4 has only 1 training observation (n = 1). Treat this forecast cautiously."
                 )
 
             t_col, a_col = st.columns(2)
@@ -1573,7 +1227,7 @@ def render_prediction_studio(pipeline, data: dict[str, Any]) -> None:
 
             if selected_date.year not in (2011, 2012):
                 st.caption(
-                    "Note: Training data covers 2011–2012; dates after 2012 follow the 2012 ridership regime."
+                    "Training data spans 2011–2012; dates after 2012 follow the 2012 ridership level."
                 )
 
     dt_str = datetime(
@@ -1592,7 +1246,7 @@ def render_prediction_studio(pipeline, data: dict[str, Any]) -> None:
     }
 
     pred_count = predict_single_hour(pipeline, scenario_row)
-    badge_text, badge_cls = demand_regime_badge(pred_count)
+    regime_label, regime_cls = demand_regime_tag(pred_count)
     hist_median = float(train_df["count"].median())
     hist_p95 = float(train_df["count"].quantile(0.95))
     ratio_vs_median = pred_count / hist_median if hist_median > 0 else 1.0
@@ -1602,7 +1256,6 @@ def render_prediction_studio(pipeline, data: dict[str, Any]) -> None:
     q90_by_hr = val_match.groupby("hour")["residual"].quantile(0.90).to_dict()
     sel_low = max(0.0, pred_count + float(q10_by_hr.get(selected_hour, -35.0)))
     sel_high = max(sel_low, pred_count + float(q90_by_hr.get(selected_hour, 35.0)))
-    capacity_pct = max(8, min(100, int(round((pred_count / max(hist_p95, 1.0)) * 100))))
 
     day_rows = []
     for hr in range(24):
@@ -1631,23 +1284,21 @@ def render_prediction_studio(pipeline, data: dict[str, Any]) -> None:
         with st.container(border=True):
             render_html(
                 f"""
-                <h3 class="z-card-title">Forecast Output &amp; Uncertainty Band</h3>
-                <div class="z-glass-insight-box">
-                  <div style="font-size:0.82rem;font-weight:700;color:#1e40af;text-transform:uppercase;letter-spacing:0.05em;">Gradient Boosting (Log Target) Prediction</div>
-                  <div style="font-size:2.55rem;font-weight:800;color:#111827;line-height:1.1;margin:0.25rem 0;">
-                    {pred_count:,.0f} <span style="font-size:1.05rem;font-weight:600;color:#4b5563;">rentals / hour</span>
+                <div class="cs-forecast-readout">
+                  <div class="cs-section-title">Estimated Hourly Rentals</div>
+                  <div class="cs-forecast-number">
+                    {pred_count:,.0f} <span style="font-size:1rem;font-weight:500;color:#475569;">bikes / hour</span>
                   </div>
-                  <div style="font-size:0.9rem;font-weight:600;color:#1d4ed8;margin-bottom:0.45rem;">
+                  <div style="font-size:0.875rem;color:#2563eb;font-weight:600;margin-bottom:0.45rem;">
                     80% Empirical Prediction Interval: {sel_low:,.0f} – {sel_high:,.0f} bikes/hr
                   </div>
-                  <div class="z-stripe-track" style="background:rgba(255,255,255,0.65);margin-bottom:0.55rem;"><div class="z-stripe-fill z-stripe-blue" style="width:{capacity_pct}%;"></div></div>
-                  <div style="margin-bottom:0.5rem;">
-                    <span class="cs-badge {badge_cls}">{badge_text}</span>
-                    <span class="cs-badge" style="margin-left:0.35rem;">{ratio_vs_median:.2f}× median</span>
+                  <div style="margin-bottom:0.45rem;">
+                    <span class="cs-tag {regime_cls}">{regime_label}</span>
+                    <span class="cs-tag" style="margin-left:0.35rem;">{ratio_vs_median:.2f}× historical median</span>
                   </div>
-                  <div style="font-size:0.86rem;color:#1f2937;">
-                    <strong>Scenario:</strong> {dt_str} ({selected_date.strftime('%A')}) ·
-                    <strong>Day Peak:</strong> {day_peak_hr:02d}:00 (~{day_peak_val:,.0f}/hr) · <strong>Hist. 95th pct:</strong> {hist_p95:.0f}/hr
+                  <div style="font-size:0.84rem;color:#475569;">
+                    Timestamp: <strong>{dt_str}</strong> ({selected_date.strftime('%A')}) ·
+                    Day peak: <strong>{day_peak_hr:02d}:00</strong> ({day_peak_val:,.0f}/hr) · 95th pct: {hist_p95:.0f}/hr
                   </div>
                 </div>
                 """
@@ -1660,10 +1311,10 @@ def render_prediction_studio(pipeline, data: dict[str, Any]) -> None:
                     x=hrs + hrs[::-1],
                     y=curve_df["high_band"].tolist() + curve_df["low_band"].tolist()[::-1],
                     fill="toself",
-                    fillcolor="rgba(37, 99, 235, 0.16)",
+                    fillcolor=COLOR_UNCERTAINTY_FILL,
                     line=dict(color="rgba(255,255,255,0)"),
                     hoverinfo="skip",
-                    name="80% Empirical Uncertainty Band",
+                    name="80% Empirical Residual Band",
                 )
             )
             fig_24.add_trace(
@@ -1671,8 +1322,8 @@ def render_prediction_studio(pipeline, data: dict[str, Any]) -> None:
                     x=hrs,
                     y=curve_df["predicted_count"],
                     mode="lines+markers",
-                    name="24h Predicted Curve",
-                    line=dict(color="#2563eb", width=3),
+                    name="24-Hour Predicted Demand",
+                    line=dict(color=COLOR_PREDICTION, width=2.6),
                     hovertemplate="Hour %{x:02d}:00<br>Predicted: %{y:.1f} bikes/hr<extra></extra>",
                 )
             )
@@ -1682,17 +1333,17 @@ def render_prediction_studio(pipeline, data: dict[str, Any]) -> None:
                     y=[pred_count],
                     mode="markers",
                     name=f"Selected ({selected_hour:02d}:00)",
-                    marker=dict(color="#16a34a", size=13, line=dict(color="#ffffff", width=2)),
+                    marker=dict(color=COLOR_SELECTED, size=11, line=dict(color="#ffffff", width=2)),
                 )
             )
             fig_24.update_layout(
-                title=f"24-Hour What-If Curve for {selected_date} (Fixed Weather Inputs)",
+                title=f"24-Hour Forecast Profile for {selected_date} (Fixed Entered Weather)",
                 xaxis_title="Hour of Day (00:00 – 23:00)",
                 yaxis_title="Predicted Rentals (bikes / hour)",
-                legend=dict(orientation="h", y=1.12, x=0.5, xanchor="center"),
+                legend=dict(orientation="h", y=1.14, x=0.5, xanchor="center"),
             )
             fig_24.update_xaxes(dtick=2)
-            apply_zentra_plotly_theme(fig_24, height=340)
+            apply_plotly_standards(fig_24, height=340)
             st.plotly_chart(fig_24, use_container_width=True)
 
 
@@ -1710,21 +1361,22 @@ def render_model_intelligence(data: dict[str, Any]) -> None:
     with st.container(border=True):
         render_html(
             f"""
-            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;margin-bottom:0.65rem;">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;margin-bottom:0.6rem;">
               <div>
-                <h3 class="z-card-title" style="margin-bottom:0.15rem;">Model Evaluation &amp; Diagnostic Evidence — {winner_name}</h3>
-                <p class="z-card-sub" style="margin-bottom:0;">
-                  #1 across all metrics on Days 15–19 validation (RMSLE <strong>{metadata['primary_split']['winner_val_rmsle']:.4f}</strong> [95% CI {cis['rmsle'][0]:.4f}–{cis['rmsle'][1]:.4f}],
-                  MAE <strong>{metadata['primary_split']['winner_val_mae']:.2f}</strong>, RMSE <strong>{metadata['primary_split']['winner_val_rmse']:.2f}</strong>) and chronological holdout (RMSLE <strong>{metadata['chronological_split']['winner_val_rmsle']:.4f}</strong>).
+                <h2 class="cs-section-title">Model Evaluation &amp; Diagnostic Evidence — {winner_name}</h2>
+                <p class="cs-section-caption" style="margin-bottom:0;">
+                  Days 15–19 Validation: RMSLE <strong>{metadata['primary_split']['winner_val_rmsle']:.4f}</strong> (95% CI [{cis['rmsle'][0]:.4f}, {cis['rmsle'][1]:.4f}]),
+                  MAE <strong>{metadata['primary_split']['winner_val_mae']:.2f}</strong>, RMSE <strong>{metadata['primary_split']['winner_val_rmse']:.2f}</strong> ·
+                  Chronological Holdout: RMSLE <strong>{metadata['chronological_split']['winner_val_rmsle']:.4f}</strong>.
                 </p>
               </div>
-              <span class="cs-badge cs-badge-emerald">✓ Selected Production Pipeline</span>
+              <span class="cs-tag cs-tag-selected">Selected Model</span>
             </div>
             """
         )
 
         split_choice = st.radio(
-            "Select Validation Partition:",
+            "Validation Partition:",
             options=[
                 "Primary Competition Split (Days 1–14 Train / Days 15–19 Val)",
                 "Chronological Robustness Check (Before vs. From 2012-07-01)",
@@ -1742,9 +1394,15 @@ def render_model_intelligence(data: dict[str, Any]) -> None:
     split_df["generalization_gap"] = (split_df["val_rmsle"] - split_df["train_rmsle"]).round(4)
     split_df["status"] = np.where(
         split_df["model"] == winner_name,
-        "★ Selected Model",
+        "Selected Model",
         np.where(split_df["family"] == "Baseline", "Baseline", "Candidate"),
     )
+
+    color_map_models = {
+        "Selected Model": COLOR_SELECTED,
+        "Candidate": COLOR_PREDICTION,
+        "Baseline": COLOR_BASELINE,
+    }
 
     c_chart1, c_chart2 = st.columns(2, gap="medium")
     with c_chart1:
@@ -1756,18 +1414,14 @@ def render_model_intelligence(data: dict[str, Any]) -> None:
                 color="status",
                 orientation="h",
                 text=split_df["val_rmsle"].map(lambda v: f"{v:.4f}"),
-                color_discrete_map={
-                    "★ Selected Model": "#16a34a",
-                    "Candidate": "#2563eb",
-                    "Baseline": "#94a3b8",
-                },
+                color_discrete_map=color_map_models,
                 labels={"val_rmsle": "Validation RMSLE (Lower is Better)", "model": ""},
-                title="Validation RMSLE Across Baselines & 5 Candidate Models",
+                title="Validation RMSLE Across Baselines & Five Candidate Models",
             )
             fig_rmsle.update_traces(textposition="outside")
             fig_rmsle.update_yaxes(autorange="reversed")
             fig_rmsle.update_xaxes(range=[0, split_df["val_rmsle"].max() * 1.18])
-            apply_zentra_plotly_theme(fig_rmsle, height=430)
+            apply_plotly_standards(fig_rmsle, height=420)
             st.plotly_chart(fig_rmsle, use_container_width=True)
 
     with c_chart2:
@@ -1779,25 +1433,21 @@ def render_model_intelligence(data: dict[str, Any]) -> None:
                 color="status",
                 orientation="h",
                 text=split_df["val_mae"].map(lambda v: f"{v:.1f}"),
-                color_discrete_map={
-                    "★ Selected Model": "#16a34a",
-                    "Candidate": "#db2777",
-                    "Baseline": "#94a3b8",
-                },
+                color_discrete_map=color_map_models,
                 labels={"val_mae": "Validation MAE (bikes / hour, Lower is Better)", "model": ""},
-                title="Validation MAE Across Baselines & 5 Candidate Models",
+                title="Validation MAE Across Baselines & Five Candidate Models",
             )
             fig_mae.update_traces(textposition="outside")
             fig_mae.update_yaxes(autorange="reversed")
             fig_mae.update_xaxes(range=[0, split_df["val_mae"].max() * 1.18])
-            apply_zentra_plotly_theme(fig_mae, height=430)
+            apply_plotly_standards(fig_mae, height=420)
             st.plotly_chart(fig_mae, use_container_width=True)
 
     with st.container(border=True):
         render_html(
             """
-            <h3 class="z-card-title">Full Validation Scoreboard &amp; Overfitting Analysis</h3>
-            <p class="z-card-sub">Compare Train RMSLE, Validation RMSLE, Generalization Gap (Val − Train), MAE, RMSE, and Raw Negative Prediction Counts.</p>
+            <h2 class="cs-section-title">Validation Scoreboard &amp; Generalization Gap</h2>
+            <p class="cs-section-caption">Train RMSLE, Validation RMSLE, Overfitting Gap (Val − Train), MAE, RMSE, and unclipped negative prediction counts.</p>
             """
         )
         display_cols = [
@@ -1814,7 +1464,7 @@ def render_model_intelligence(data: dict[str, Any]) -> None:
         st.dataframe(
             split_df[display_cols].rename(
                 columns={
-                    "status": "Status",
+                    "status": "Role",
                     "model": "Model",
                     "target_mode": "Target Scale",
                     "train_rmsle": "Train RMSLE",
@@ -1838,12 +1488,12 @@ def render_model_intelligence(data: dict[str, Any]) -> None:
                 x="count",
                 y="predicted",
                 opacity=0.38,
-                color_discrete_sequence=["#2563eb"],
+                color_discrete_sequence=[COLOR_PREDICTION],
                 labels={
                     "count": "Actual Hourly Rentals (bikes / hr)",
                     "predicted": "Predicted Hourly Rentals (bikes / hr)",
                 },
-                title="Predicted vs. Actual Scatter (Days 15–19, n = 2,860 hrs)",
+                title="Predicted vs. Actual (Validation Days 15–19, n = 2,860 hrs)",
             )
             fig_pva.add_trace(
                 go.Scatter(
@@ -1851,10 +1501,10 @@ def render_model_intelligence(data: dict[str, Any]) -> None:
                     y=[0, max_axis],
                     mode="lines",
                     name="Perfect Fit (y = x)",
-                    line=dict(color="#111827", dash="dash", width=2),
+                    line=dict(color=COLOR_ACTUAL, dash="dash", width=2),
                 )
             )
-            apply_zentra_plotly_theme(fig_pva, height=360)
+            apply_plotly_standards(fig_pva, height=350)
             st.plotly_chart(fig_pva, use_container_width=True)
 
     with d2:
@@ -1863,12 +1513,12 @@ def render_model_intelligence(data: dict[str, Any]) -> None:
                 val_preds_df,
                 x="residual",
                 nbins=50,
-                color_discrete_sequence=["#db2777"],
+                color_discrete_sequence=[COLOR_BASELINE],
                 labels={"residual": "Residual Error: Actual − Predicted (bikes / hr)"},
-                title="Validation Residual Distribution (Centered Near Zero)",
+                title="Validation Residual Distribution",
             )
-            fig_res.add_vline(x=0, line_dash="dash", line_color="#111827")
-            apply_zentra_plotly_theme(fig_res, height=360)
+            fig_res.add_vline(x=0, line_dash="dash", line_color=COLOR_ERROR)
+            apply_plotly_standards(fig_res, height=350)
             st.plotly_chart(fig_res, use_container_width=True)
 
     d3, d4 = st.columns(2, gap="medium")
@@ -1884,18 +1534,18 @@ def render_model_intelligence(data: dict[str, Any]) -> None:
                 orientation="h",
                 color="segment_group",
                 text=seg_view.apply(lambda r: f"{r['rmsle']:.3f} (n={int(r['n_rows'])})", axis=1),
-                color_discrete_map={"demand_regime": "#2563eb", "weather": "#d97706"},
+                color_discrete_map={"demand_regime": COLOR_PREDICTION, "weather": COLOR_WARNING},
                 labels={
                     "rmsle": "Validation RMSLE (Lower is Better)",
                     "segment": "",
-                    "segment_group": "Segment Type",
+                    "segment_group": "Segment Group",
                 },
-                title="Error Breakdown by Time Regime & Weather Category",
+                title="Segment Error Breakdown (Time Regime & Weather)",
             )
             fig_seg.update_traces(textposition="outside")
             fig_seg.update_yaxes(autorange="reversed")
             fig_seg.update_xaxes(range=[0, seg_view["rmsle"].max() * 1.28])
-            apply_zentra_plotly_theme(fig_seg, height=360)
+            apply_plotly_standards(fig_seg, height=350)
             st.plotly_chart(fig_seg, use_container_width=True)
 
     with d4:
@@ -1906,31 +1556,30 @@ def render_model_intelligence(data: dict[str, Any]) -> None:
                 y="feature",
                 error_x="importance_std",
                 orientation="h",
-                color_discrete_sequence=["#16a34a"],
+                color_discrete_sequence=[COLOR_SELECTED],
                 labels={
                     "importance_mean": "Mean RMSLE Increase When Permuted",
                     "feature": "Raw Input Feature",
                 },
-                title="Permutation Feature Importance on Held-Out Validation",
+                title="Permutation Feature Importance (Days 15–19 Validation)",
             )
             fig_imp.update_yaxes(autorange="reversed")
-            apply_zentra_plotly_theme(fig_imp, height=360)
+            apply_plotly_standards(fig_imp, height=350)
             st.plotly_chart(fig_imp, use_container_width=True)
 
-    with st.expander("View Correlated Input Ablation (`temp` + `atemp` vs. Dropping `atemp`)"):
+    with st.expander("View Correlated Input Ablation (temp + atemp vs. Dropping atemp)"):
         st.caption(
-            "Because `temp` and `atemp` have Pearson correlation 0.985, we benchmarked Log-Target models with and without `atemp`."
+            "Pearson correlation between temp and atemp is 0.985; this table compares Log-Target validation scores with and without atemp."
         )
         st.dataframe(ablation_df, use_container_width=True, hide_index=True)
 
 
 def main() -> None:
-    inject_zentra_glass_css()
+    inject_restrained_css()
     data = load_dashboard_data()
     pipeline = load_saved_pipeline()
 
-    render_sidebar(data["metadata"], data["audit"])
-    render_zentra_header(data)
+    render_header(data)
 
     tab_cc, tab_de, tab_ps, tab_mi = st.tabs(
         [
